@@ -5,6 +5,7 @@ import subprocess
 from ._version import __version__ as __base_version__
 
 
+
 def _git_suffix() -> str:
     """If we are in a git repo, add the necessary information to the version string.
 
