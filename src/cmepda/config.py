@@ -13,6 +13,7 @@ NOISE_DOTS = 0
 # OUT_RING = 1, OUT_CENTER = 1 -> Anche il centro può stare fuori dalla matrice (archi parziali)
 OUT_RING = 0
 OUT_CENTER = 0
+MIN_DOT_OUT = 4
 
 # Parametri dataset
 NSAMPLES = 625000

@@ -83,7 +83,7 @@ def genRing(
     size: int = config.IMG_SIZE,
     out_ring: int = config.OUT_RING,
     out_center: int = config.OUT_CENTER,
-    min_visible_dots: int = 3,
+    min_visible_dots: int = MIN_DOT_OUT,
 ) -> tuple[np.ndarray, float, float, float]:
     """Genera un singolo anello con parametri geometrici casuali entro i vincoli fisici.
 
