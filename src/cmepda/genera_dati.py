@@ -4,7 +4,7 @@ import os
 from datetime import datetime
 import numpy as np
 from sklearn.model_selection import train_test_split
-import config
+from cmepda import config
 
 # Inizializzazione deterministica del generatore casuale
 rng = np.random.default_rng(config.SEED)
@@ -83,7 +83,7 @@ def genRing(
     size: int = config.IMG_SIZE,
     out_ring: int = config.OUT_RING,
     out_center: int = config.OUT_CENTER,
-    min_visible_dots: int = MIN_DOT_OUT,
+    min_visible_dots: int = config.MIN_DOT_OUT,
 ) -> tuple[np.ndarray, float, float, float]:
     """Genera un singolo anello con parametri geometrici casuali entro i vincoli fisici.
 
@@ -117,7 +117,7 @@ def genRing(
 
     if out_ring == 0 and out_center == 1:
         raise ValueError(
-            f"Combinazione non valida: out_center=1 richiede out_ring=1"
+            "Combinazione non valida: out_center=1 richiede out_ring=1"
         )
 
     if out_ring == 0:
