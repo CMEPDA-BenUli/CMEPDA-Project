@@ -10,8 +10,11 @@ name = "cmepda"
 dynamic = ["version"]
 description = "Computing Methods project"
 readme = "README.md"
-dependencies = []
-
+dependencies = [
+    "numpy",
+    "keras>=3.0",
+    "tensorflow",
+    ]
 # Development and documentation dependencies
 [project.optional-dependencies]
 
