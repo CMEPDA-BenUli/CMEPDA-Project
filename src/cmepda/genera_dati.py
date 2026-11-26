@@ -260,7 +260,6 @@ def crea_e_salva_dataset(
     Returns:
         None: Salva su disco tre archivi '.npz' contenenti ciascuno:
             - 'x_<split>': array di shape (N_split, size, size, 1) e dtype np.float32.
-            - 'y_coords_<split>': array di shape (N_split, max_rings * 3) e dtype np.float32 in pixel.
             - 'y_coords_<split>_norm': array di shape (N_split, max_rings * 3) e dtype np.float32 normalizzato dividendo per `size` (in `[0, 1]` se `out_center=0`, esteso oltre se `out_center=1`).
             - 'y_count_<split>': array one-hot di shape (N_split, max_rings) e dtype np.float32.
 
@@ -329,21 +328,18 @@ def crea_e_salva_dataset(
     np.savez(
         os.path.join(output_dir, "train.npz"),
         x_train=x_train,
-        y_coords_train=y_coords_train,
         y_coords_train_norm=y_coords_train / float(size),
         y_count_train=y_count_train,
     )
     np.savez(
         os.path.join(output_dir, "val.npz"),
         x_val=x_val,
-        y_coords_val=y_coords_val,
         y_coords_val_norm=y_coords_val / float(size),
         y_count_val=y_count_val,
     )
     np.savez(
         os.path.join(output_dir, "test.npz"),
         x_test=x_test,
-        y_coords_test=y_coords_test,
         y_coords_test_norm=y_coords_test / float(size),
         y_count_test=y_count_test,
     )
