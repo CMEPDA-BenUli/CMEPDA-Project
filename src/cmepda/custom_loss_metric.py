@@ -44,9 +44,6 @@ def _build_perm_metadata(max_rings: int = config.MAX_RINGS):
     return perm_indices, min_active
 
 
-_PERM_INDICES, _MIN_ACTIVE = _build_perm_metadata(config.MAX_RINGS)
-
-
 def _masked_perm_error(y_true, y_pred, error_fn):
     """Calcola l'errore medio mascherato e invariante alle permutazioni.
 
@@ -62,6 +59,8 @@ def _masked_perm_error(y_true, y_pred, error_fn):
     Returns:
         Tensore scalare float32 con la media sul batch del minimo errore.
     """
+    perm_indices, min_active = _build_perm_metadata(config.MAX_RINGS)
+
     y_t = ops.cast(ops.reshape(y_true, (-1, config.MAX_RINGS, 3)), "float32")
     y_p = ops.cast(ops.reshape(y_pred, (-1, config.MAX_RINGS, 3)), "float32")
 
@@ -69,11 +68,11 @@ def _masked_perm_error(y_true, y_pred, error_fn):
     n_active = ops.sum(mask[:, :, 0], axis=1)
     denom = n_active * 3.0 + 1e-7
 
-    y_p_perms = ops.take(y_p, _PERM_INDICES, axis=1)
+    y_p_perms = ops.take(y_p, perm_indices, axis=1)
     diff = error_fn(y_t[:, None, :, :] - y_p_perms) * mask[:, None, :, :]
     err = ops.sum(diff, axis=[2, 3]) / denom[:, None]
 
-    valid = n_active[:, None] >= _MIN_ACTIVE[None, :]
+    valid = n_active[:, None] >= min_active[None, :]
     err = ops.where(valid, err, 1e9)
     return ops.mean(ops.min(err, axis=1))
 
