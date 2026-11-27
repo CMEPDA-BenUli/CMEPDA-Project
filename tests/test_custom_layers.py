@@ -30,7 +30,7 @@ def test_add_coords_2d_coordinate_values():
     # Il primo canale deve restare invariato
     np.testing.assert_allclose(out[..., 0], 42.0)
 
-    # Canale X (p enultimo): varia lungo la larghezza (asse 2) da 0.0 a 1.0
+    # Canale X (penultimo): varia lungo la larghezza (asse 2) da 0.0 a 1.0
     expected_x_row = np.linspace(0.0, 1.0, width, dtype=np.float32)
     expected_x = np.broadcast_to(expected_x_row, (2, height, width))
     np.testing.assert_allclose(out[..., -2], expected_x, atol=1e-6)
