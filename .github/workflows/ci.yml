@@ -18,9 +18,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     strategy:
       fail-fast: false
       matrix:
@@ -50,12 +47,19 @@ jobs:
           sphinx-build -W -b html docs docs/_build/html
 
       - name: Upload artifact for GitHub Pages
-        if: github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html
 
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        if: github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
         uses: actions/deploy-pages@v4
