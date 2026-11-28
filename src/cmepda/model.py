@@ -23,38 +23,37 @@ def build_ring_model(
     l2_coords: float = config.L2_COORDS,
     dropout_count: float = config.DROPOUT_COUNT,
 ) -> keras.Model:
-    """Costruisce e compila la CNN con 2 teste:
-        - conteggio degli anelli
-        - coordinate degli anelli
+    """Costruisce e compila la CNN multi-testa per conteggio e coordinate degli anelli.
 
-    L'architettura inserisce `AddCoords2D` sull'immagine in ingresso, estrae feature
-    tramite blocchi `Conv2D` + `MaxPool2D` fino a una rappresentazione condivisa, e
+    L'architettura inserisce ``AddCoords2D`` sull'immagine in ingresso, estrae feature
+    tramite blocchi ``Conv2D`` + ``MaxPool2D`` fino a una rappresentazione condivisa, e
     biforca in due teste:
-    - 'count': `max_rings` neuroni con `softmax` per il conteggio one-hot degli anelli.
-    - 'coords': `max_rings * 3` neuroni con attivazione lineare (activation = None) per
-      predire [xc, yc, r] normalizzati.
+
+    - ``count``: ``max_rings`` neuroni con ``softmax`` per il conteggio one-hot degli anelli.
+    - ``coords``: ``max_rings * 3`` neuroni con attivazione lineare (``activation=None``)
+      per predire ``[xc, yc, r]`` normalizzati.
 
     Args:
         img_size (int): Lato dell'immagine quadrata di ingresso in pixel.
         max_rings (int): Numero massimo di anelli per evento (e numero di classi di conteggio).
-        max_supported_rings (int): Limite superiore consentito per `max_rings` per evitare
+        max_supported_rings (int): Limite superiore consentito per ``max_rings`` per evitare
             l'esplosione combinatoria delle permutazioni nella loss.
-        learning_rate (float): Learning rate iniziale per l'ottimizzatore `AdamW`.
-        weight_decay (float): Peso del decadimento disaccoppiato dei pesi in `AdamW`.
-        grad_clip_norm (float): Valore massimo di `clipnorm` sui gradienti.
+        learning_rate (float): Learning rate iniziale per l'ottimizzatore ``AdamW``.
+        weight_decay (float): Peso del decadimento disaccoppiato dei pesi in ``AdamW``.
+        grad_clip_norm (float): Valore massimo di ``clipnorm`` sui gradienti.
         count_loss_weight (float): Peso assegnato alla loss 'count' nella combinazione totale.
         coords_loss_weight (float): Peso assegnato alla loss 'coords' nella combinazione totale.
-        label_smoothing (float): Valore di smoothing applicato a `CategoricalCrossentropy`.
+        label_smoothing (float): Valore di smoothing applicato a ``CategoricalCrossentropy``.
         l2_shared (float): Coefficiente di regolarizzazione L2 per il layer denso condiviso.
         l2_count (float): Coefficiente di regolarizzazione L2 per il ramo di conteggio.
         l2_coords (float): Coefficiente di regolarizzazione L2 per il ramo delle coordinate.
         dropout_count (float): Frazione di dropout applicata sul ramo di conteggio.
 
     Returns:
-        model (keras.Model): Modello funzionale Keras 3 già compilato con uscite `'count'` e `'coords'`.
+        keras.Model: Modello funzionale Keras 3 già compilato con uscite ``'count'`` e ``'coords'``.
 
     Raises:
-        ValueError: Se `max_rings` è minore di `1` oppure maggiore di `max_supported_rings`.
+        ValueError: Se ``max_rings`` è minore di ``1`` oppure maggiore di ``max_supported_rings``.
     """
     if max_rings < 1 or max_rings > max_supported_rings:
         raise ValueError(

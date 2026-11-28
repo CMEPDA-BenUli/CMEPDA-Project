@@ -166,9 +166,10 @@ def genNRings(
         out_center (int): Flag (0 o 1) che consente ai centri degli anelli di cadere fuori dalla matrice.
 
     Returns:
-        img (np.ndarray): Matrice binaria di shape (size, size, 1) e dtype np.float32 con valori in {0.0, 1.0}.
-        ring_params (np.ndarray): Array di shape (n_rings, 3) e dtype np.float32 contenente [xc, yc, r]
-            ordinati per raggio 'r' crescente.
+        tuple[np.ndarray, np.ndarray]: Tupla ``(img, ring_params)`` dove ``img`` è la
+        matrice binaria di shape ``(size, size, 1)`` e dtype ``np.float32`` con valori
+        in ``{0.0, 1.0}``, mentre ``ring_params`` è l'array di shape ``(n_rings, 3)``
+        e dtype ``np.float32`` contenente ``[xc, yc, r]`` ordinati per raggio crescente.
 
     Raises:
         ValueError: Se 'n_rings' è minore di 1.
@@ -208,10 +209,11 @@ def genRandomEvent(
         out_center (int): Flag (0 o 1) che consente ai centri degli anelli di cadere fuori dalla matrice.
 
     Returns:
-        img (np.ndarray): Matrice binaria di shape (size, size, 1) e dtype np.float32 con valori in {0.0, 1.0}.
-        padded_params (np.ndarray): Array di shape (max_rings, 3) e dtype np.float32 contenente [xc, yc, r]
-            ordinati per raggio crescente nelle prime 'n_rings' righe e zeri nelle righe rimanenti.
-        n_rings (int): Numero effettivo di anelli generati nell'evento (compreso tra 1 e 'max_rings').
+        tuple[np.ndarray, np.ndarray, int]: Tupla ``(img, padded_params, n_rings)`` dove
+        ``img`` è la matrice binaria di shape ``(size, size, 1)``, ``padded_params`` è
+        l'array di shape ``(max_rings, 3)`` contenente ``[xc, yc, r]`` ordinati per raggio
+        crescente con zero-padding sulle righe rimanenti, e ``n_rings`` è il numero
+        effettivo di anelli generati (tra 1 e ``max_rings``).
 
     Raises:
         ValueError: Se 'max_rings' è minore di 1.
