@@ -168,7 +168,7 @@ def test_gen_random_event_invalid_max_rings_raises():
 
 def test_crea_e_salva_dataset(tmp_path):
     out_dir = str(tmp_path / "dataset_test")
-    nsamples = 30
+    nsamples = 60
     max_rings = 3
     size = 64
 
@@ -193,19 +193,19 @@ def test_crea_e_salva_dataset(tmp_path):
     assert test_path.exists()
     assert meta_path.exists()
 
-    # Split 80/10/10 su 30 campioni -> 24 train, 3 val, 3 test
+    # Split 80/10/10 su 60 campioni -> 48 train, 6 val, 6 test
     with np.load(train_path) as data:
-        assert data["x_train"].shape == (24, size, size, 1)
-        assert data["y_coords_train"].shape == (24, max_rings * 3)
-        assert data["y_coords_train_norm"].shape == (24, max_rings * 3)
+        assert data["x_train"].shape == (48, size, size, 1)
+        assert data["y_coords_train"].shape == (48, max_rings * 3)
+        assert data["y_coords_train_norm"].shape == (48, max_rings * 3)
         assert np.allclose(data["y_coords_train_norm"], data["y_coords_train"] / float(size))
-        assert data["y_count_train"].shape == (24, max_rings)
+        assert data["y_count_train"].shape == (48, max_rings)
         assert np.allclose(data["y_count_train"].sum(axis=1), 1.0)
 
     with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
     assert meta["nsamples"] == nsamples
-    assert meta["splits"] == {"train": 24, "val": 3, "test": 3}
+    assert meta["splits"] == {"train": 48, "val": 6, "test": 6}
 
 def test_crea_e_salva_dataset_too_few_samples_raises(tmp_path):
     with pytest.raises(ValueError):
