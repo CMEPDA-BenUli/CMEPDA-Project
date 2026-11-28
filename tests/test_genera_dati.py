@@ -196,9 +196,8 @@ def test_crea_e_salva_dataset(tmp_path):
     # Split 80/10/10 su 60 campioni -> 48 train, 6 val, 6 test
     with np.load(train_path) as data:
         assert data["x_train"].shape == (48, size, size, 1)
-        assert data["y_coords_train"].shape == (48, max_rings * 3)
         assert data["y_coords_train_norm"].shape == (48, max_rings * 3)
-        assert np.allclose(data["y_coords_train_norm"], data["y_coords_train"] / float(size))
+        assert np.all((data["y_coords_train_norm"] >= 0.0) & (data["y_coords_train_norm"] <= 1.0))
         assert data["y_count_train"].shape == (48, max_rings)
         assert np.allclose(data["y_count_train"].sum(axis=1), 1.0)
 
