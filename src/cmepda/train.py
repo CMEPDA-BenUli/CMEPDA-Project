@@ -94,25 +94,25 @@ def build_callbacks(best_model_path: str) -> list[keras.callbacks.Callback]:
         callbacks (list[keras.callbacks.Callback]): Lista dei callback configurati.
     """
     early_stop = EarlyStopping(
-        monitor="val_coords_loss",
+        monitor=config.MONITOR,
         mode="min",
-        patience=20,
+        patience=config.EARLYSTOPP_PATIENCE,
         restore_best_weights=True,
         verbose=1,
     )
 
     reduce_lr = ReduceLROnPlateau(
-        monitor="val_coords_loss",
+        monitor=config.MONITOR,
         mode="min",
         factor=0.5,
-        patience=6,
+        patience=config.REDUCE_LR_PATIENCE,
         min_lr=1e-6,
         verbose=1,
     )
 
     checkpoint = ModelCheckpoint(
         filepath=best_model_path,
-        monitor="val_coords_loss",
+        monitor=config.MONITOR,
         mode="min",
         save_best_only=True,
         verbose=1,
