@@ -26,6 +26,10 @@ OUTPUT_DIR = "risultati_M"
 BATCH_SIZE = 128
 EPOCHS = 150
 MAX_SUPPORTED_RINGS = 6
+REDUCE_LR_PATIENCE = 6
+EARLYSTOPP_PATIENCE = 20
+
+
 
 LEARNING_RATE = 4e-4
 WEIGHT_DECAY = 1e-4
@@ -39,3 +43,8 @@ L2_SHARED = 1e-5
 L2_COUNT = 5e-4
 L2_COORDS = 1e-6
 DROPOUT_COUNT = 0.40
+
+
+
+# Parametri predizioni
+PREDICTION_PATH = "risultati_M/ring_model_M_best.keras"
