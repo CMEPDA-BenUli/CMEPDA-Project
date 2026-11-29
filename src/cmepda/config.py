@@ -52,3 +52,20 @@ IMPUT_DATA_PREDICTION_PATH = "dati_da_predirre"
 MODEL_PREDICTION_PATH = "risultati_M/ring_model_M_best.keras"
 OUTPUT_PREDICTION_NPZ_PATH = "predizioni_npz"
 
+# parametri Fine tuning 
+MODEL_TUNING_PATH = "models/best_model.keras"
+FINE_TUNING_CHECKPOINT_PATH = "checkpoints/fine_tuned_best.keras"
+FINE_TUNING_OUTPUT_MODEL_PATH = "models/fine_tuned_model.keras"
+FINE_TUNING_TRAIN_DATA_PATH = "data/train.npz"
+FINE_TUNING_VAL_DATA_PATH = "data/val.npz"
+
+FINE_TUNING_LR = 1e-4
+FINE_TUNING_MIN_LR = 1e-6
+FINE_TUNING_COORD_LOSS_WEIGHT = 1.0
+FINE_TUNING_COUNT_LOSS_WEIGHT = 1.0
+FINE_TUNING_BATCH_SIZE = BATCH_SIZE
+FINE_TUNING_EPOCHS = 20
+FINE_TUNING_PATIENCE = 8
+FINE_TUNING_MONITOR = "val_coords_masked_perm_coord_mae"
+FINE_TUNING_MODE = "min"
+FINE_TUNING_SHUFFLE_BUFFER = 10_000
