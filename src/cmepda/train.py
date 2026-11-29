@@ -23,6 +23,11 @@ def load_train_val_datasets(
 ) -> tuple[tf.data.Dataset, tf.data.Dataset]:
     """Carica ``train.npz`` e ``val.npz`` da disco e costruisce i ``tf.data.Dataset``.
 
+    Gli array vengono letti da disco in memoria di sistema (RAM) tramite ``np.load``
+    e la pipeline ``tf.data`` viene definita su ``/CPU:0`` con ``batch`` e
+    ``prefetch(tf.data.AUTOTUNE)``, così i mini-batch vengono preparati su CPU e
+    trasferiti alla GPU man mano durante l'addestramento.
+
     Args:
         dataset_dir (str): Cartella contenente gli archivi ``train.npz`` e ``val.npz``.
         batch_size (int): Dimensione del mini-batch per training e validation.
@@ -120,8 +125,8 @@ def build_callbacks(best_model_path: str) -> list[keras.callbacks.Callback]:
 def save_training_artifacts(
     trained_model: keras.Model,
     history: keras.callbacks.History,
-    output_dir: str,
-) -> None:
+    output_dir: str = config.OUTPUT_DIR,
+    ) -> None:
     """Salva su disco il modello addestrato e la history delle metriche in formato JSON.
 
     Args:
@@ -146,7 +151,7 @@ def save_training_artifacts(
     print(f"Salvata history con {len(clean_history['loss'])} epoche in {history_path}")
 
 
-def train(output_dir: str = "risultati_M") -> None:
+def train(output_dir: str = config.OUTPUT_DIR) -> None:
     """Esegue l'intera pipeline di addestramento e salvataggio degli artefatti.
 
     Args:

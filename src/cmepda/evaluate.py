@@ -222,7 +222,7 @@ def plot_test_predictions(
 
 
 def evaluate(
-    output_dir: str = "risultati_M",
+    output_dir: str = config.OUTPUT_DIR,
     model_filename: str = "ring_model_M_best.keras",
 ) -> None:
     """Esegue l'intera pipeline di valutazione sul test set e salva i grafici.

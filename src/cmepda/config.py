@@ -19,6 +19,8 @@ MIN_DOT_OUT = 4
 NSAMPLES = 625000
 SEED = 123
 DATASET_DIR = "dataset"
+# cartella output training e evaluation 
+OUTPUT_DIR = "risultati_M"
 
 # Parametri training
 BATCH_SIZE = 128
