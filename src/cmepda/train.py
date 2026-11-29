@@ -8,6 +8,7 @@ modello finale e lo storico delle metriche.
 
 import json
 import os
+import contextlib
 import time
 import keras
 from keras.callbacks import EarlyStopping, LambdaCallback, ModelCheckpoint, ReduceLROnPlateau
@@ -127,7 +128,8 @@ def save_training_artifacts(
     history: keras.callbacks.History,
     output_dir: str = config.OUTPUT_DIR,
     ) -> None:
-    """Salva su disco il modello addestrato e la history delle metriche in formato JSON.
+    """Salva su disco il modello addestrato, la history delle metriche in formato JSON 
+       e model summary .
 
     Args:
         trained_model (keras.Model): Modello Keras al termine del training (con i
@@ -136,6 +138,14 @@ def save_training_artifacts(
         output_dir (str): Directory di destinazione per modello e file JSON.
     """
     os.makedirs(output_dir, exist_ok=True)
+    
+    summary_path = os.path.join(output_dir, "model_summary_M.txt")
+    try:
+        with open(summary_path, "w", encoding="utf-8") as f, contextlib.redirect_stdout(f):
+            trained_model.summary()
+        print(f"Summary salvato in: {summary_path}")
+    except OSError as exc:
+        print(f"Avviso: impossibile salvare il summary in {summary_path}: {exc}")
 
     model_path = os.path.join(output_dir, "ring_model_M.keras")
     trained_model.save(model_path)
