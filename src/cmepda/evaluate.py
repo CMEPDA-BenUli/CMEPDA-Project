@@ -1,6 +1,6 @@
 """Script di valutazione e visualizzazione per il modello RingModel_PermMultiHead.
 
-Carica il modello addestrato e lo storico delle metriche da ``risultati_M/``,
+Carica il modello addestrato e lo storico delle metriche da ``risultati_X/``,
 valuta le prestazioni sul test set ``test.npz`` mediante abbinamento invariante
 alle permutazioni, e salva i grafici delle curve di apprendimento e degli esempi
 predetti.
