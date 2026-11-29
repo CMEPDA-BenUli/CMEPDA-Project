@@ -19,7 +19,12 @@ Esecuzione della pipeline:
 python -m cmepda.genera_dati   # Generazione dataset (train, val, test)
 python -m cmepda.train         # Addestramento del modello
 python -m cmepda.evaluate      # Valutazione sul test set e grafici
+python -m cmepda.predict --images path/to/images.npy   # Inferenza su nuove immagini
 ```
+```bash
+python -m cmepda.predict --images path/to/images.npy --output-json pred.json --output-plot pred.png  # Alcuni flag opzionali
+```
+
 
 Test e documentazione:
 ```bash
