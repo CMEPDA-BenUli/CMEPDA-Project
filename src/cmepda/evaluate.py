@@ -1,6 +1,6 @@
 """Script di valutazione e visualizzazione per il modello RingModel_PermMultiHead.
 
-Carica il modello addestrato e lo storico delle metriche da ``risultati_X/``,
+Carica il modello addestrato e lo storico delle metriche da ``risultati_M/``,
 valuta le prestazioni sul test set ``test.npz`` mediante abbinamento invariante
 alle permutazioni, e salva i grafici delle curve di apprendimento e degli esempi
 predetti.
@@ -75,7 +75,7 @@ def load_trained_model(model_path: str) -> keras.Model:
 
 
 def plot_training_history(history_path: str, images_dir: str) -> None:
-    """Legge ``history_X.json`` e salva il grafico delle curve di training/validation.
+    """Legge ``history_M.json`` e salva il grafico delle curve di training/validation.
 
     Args:
         history_path (str): Percorso del file JSON contenente lo storico delle metriche.
@@ -117,7 +117,7 @@ def plot_training_history(history_path: str, images_dir: str) -> None:
     axes[2].legend()
 
     plt.tight_layout()
-    out_path = os.path.join(images_dir, "training_history_X.png")
+    out_path = os.path.join(images_dir, "training_history_M.png")
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
     print(f"Grafico history salvato in: {out_path}")
@@ -215,15 +215,15 @@ def plot_test_predictions(
         ax.set_title(f"Test #{idx} | Veri: {n_true}, Pred: {n_pred}")
 
     plt.tight_layout()
-    out_path = os.path.join(images_dir, "test_predictions_X.png")
+    out_path = os.path.join(images_dir, "test_predictions_M.png")
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
     print(f"Griglia predizioni salvata in: {out_path}")
 
 
 def evaluate(
-    output_dir: str = "risultati_X",
-    model_filename: str = "ring_model_X_best.keras",
+    output_dir: str = "risultati_M",
+    model_filename: str = "ring_model_M_best.keras",
 ) -> None:
     """Esegue l'intera pipeline di valutazione sul test set e salva i grafici.
 
@@ -231,11 +231,11 @@ def evaluate(
         output_dir (str): Cartella contenente modello, history e sottocartella immagini.
         model_filename (str): Nome del file ``.keras`` da valutare dentro ``output_dir``.
     """
-    images_dir = os.path.join(output_dir, "immagini_X")
+    images_dir = os.path.join(output_dir, "immagini_M")
     os.makedirs(images_dir, exist_ok=True)
 
     # 1. Grafico delle curve di training/validation
-    history_path = os.path.join(output_dir, "history_X.json")
+    history_path = os.path.join(output_dir, "history_M.json")
     plot_training_history(history_path, images_dir)
 
     # 2. Caricamento dati di test e modello addestrato

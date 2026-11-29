@@ -132,21 +132,21 @@ def save_training_artifacts(
     """
     os.makedirs(output_dir, exist_ok=True)
 
-    model_path = os.path.join(output_dir, "ring_model_X.keras")
+    model_path = os.path.join(output_dir, "ring_model_M.keras")
     trained_model.save(model_path)
     print(f"Modello salvato: {model_path} ({os.path.getsize(model_path) / 1e6:.2f} MB)")
 
     clean_history = {
         k: [float(v) for v in vals] for k, vals in history.history.items()
     }
-    history_path = os.path.join(output_dir, "history_X.json")
+    history_path = os.path.join(output_dir, "history_M.json")
     with open(history_path, "w", encoding="utf-8") as f:
         json.dump(clean_history, f, indent=4)
 
     print(f"Salvata history con {len(clean_history['loss'])} epoche in {history_path}")
 
 
-def train(output_dir: str = "risultati_X") -> None:
+def train(output_dir: str = "risultati_M") -> None:
     """Esegue l'intera pipeline di addestramento e salvataggio degli artefatti.
 
     Args:
@@ -161,7 +161,7 @@ def train(output_dir: str = "risultati_X") -> None:
     )
 
     ring_model = model.build_ring_model()
-    best_model_path = os.path.join(output_dir, "ring_model_X_best.keras")
+    best_model_path = os.path.join(output_dir, "ring_model_M_best.keras")
     callbacks = build_callbacks(best_model_path)
 
     history = ring_model.fit(
