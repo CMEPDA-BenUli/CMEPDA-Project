@@ -77,6 +77,8 @@ def load_train_val_datasets(
 
 def build_callbacks(best_model_path: str) -> list[keras.callbacks.Callback]:
     """Configura i callback Keras per il monitoraggio dell'addestramento.
+       Il monitor è impostato sulla parte di regressione, visto che count 
+       ha, in media, una buona accuratezza e per avere una massima precisione spaziale. 
 
     Args:
         best_model_path (str): Percorso file ``.keras`` in cui salvare il checkpoint
