@@ -35,7 +35,17 @@ Il flusso di lavoro è suddiviso in tre moduli principali da eseguire in sequenz
    (``ring_model_M_best.keras``) e lo storico delle metriche (``history_M.json``)
    nella cartella ``risultati_M/``.
 
-3. **Valutazione sul test set e visualizzazione grafica**:
+3. **Fine-tuning del modello**:
+
+   .. code-block:: bash
+
+      python -m cmepda.fine_tuning
+
+   Carica un modello ``.keras`` pre-addestrato, permette di congelare o riattivare selettivamente i layer, 
+   compila con learning rate e pesi configurabili e riaddestra su dataset ``.npz`` 
+   salvando il checkpoint migliore e il modello finale.
+
+4. **Valutazione sul test set e visualizzazione grafica**:
 
    .. code-block:: bash
 
@@ -43,6 +53,15 @@ Il flusso di lavoro è suddiviso in tre moduli principali da eseguire in sequenz
 
    Calcola MSE, accuratezza sul conteggio e MAE in pixel (invariante alle permutazioni) sul test set e salva i grafici delle curve di
    apprendimento e dei risultati ricostruiti in ``risultati_M/immagini_M/``.
+
+5. **Inferenza su nuove immagini**:
+
+   .. code-block:: bash
+
+      python -m cmepda.predict --images path/to/images.npy
+
+   Esegue la predizione di conteggio e coordinate degli anelli su nuovi array ``.npy`` o ``.npz`` e salva facoltativamente risultati in JSON e grafici riepilogativi.
+
 
 Esecuzione dei test
 -------------------
