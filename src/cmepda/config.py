@@ -48,7 +48,7 @@ DROPOUT_COUNT = 0.40
 
 
 # Parametri predizioni
-IMPUT_DATA_PREDICTION_PATH = "dati_da_predirre"
+INPUT_DATA_PREDICTION_PATH = "dati_da_predirre"
 MODEL_PREDICTION_PATH = "risultati_M/ring_model_M_best.keras"
 OUTPUT_PREDICTION_NPZ_PATH = "predizioni_npz"
 
