@@ -357,7 +357,7 @@ def plot_ring_predictions(
 
 
 def load_images_from_file(
-    input_path: str = config.IMPUT_DATA_PREDICTION_PATH,
+    input_path: str = config.INPUT_DATA_PREDICTION_PATH,
     array_key: str = "images",
     img_size: int = config.IMG_SIZE,
     ) -> np.ndarray:
