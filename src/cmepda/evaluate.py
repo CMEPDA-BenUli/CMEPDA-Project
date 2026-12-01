@@ -248,6 +248,15 @@ def evaluate(
 
     # 3. Predizione sul test set e conversione in pixel
     preds = ring_model.predict(x_test, batch_size=config.BATCH_SIZE)
+
+    if preds["coords"].shape[-1] != config.MAX_RINGS * 3:
+        raise ValueError(
+            f"Modello e configurazione incompatibili: "
+            f"il modello prevede {preds['coords'].shape[-1] // 3} anelli, "
+            f"ma MAX_RINGS = {config.MAX_RINGS}. "
+            f"Modifica MAX_RINGS in config.py."
+        )
+
     pred_counts = np.argmax(preds["count"], axis=1) + 1
     preds_rings = preds["coords"].reshape(-1, config.MAX_RINGS, 3) * float(config.IMG_SIZE)
 
