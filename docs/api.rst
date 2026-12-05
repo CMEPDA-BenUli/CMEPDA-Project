@@ -59,3 +59,19 @@ Valutazione (``cmepda.evaluate``)
    :members:
    :undoc-members:
    :show-inheritance:
+
+Inferenza (``cmepda.predict``)
+------------------------------
+
+.. automodule:: cmepda.predict
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Fine-Tuning (``cmepda.fine_tuning``)
+------------------------------------
+
+.. automodule:: cmepda.fine_tuning
+   :members:
+   :undoc-members:
+   :show-inheritance:
