@@ -15,7 +15,7 @@ La ricostruzione automatica di questi eventi presenta sfide rilevanti:
 * Ogni evento può contenere un numero variabile di anelli.
 * Gli anelli possono sovrapporsi parzialmente ed essere contaminati da rumore di fondo o efficienza finita dei sensori.
 
-Per affrontare il problema *end-to-end* su dati simulati, il package ``cmepda`` implementa una pipeline completa di **Deep Learning** (in Keras 3 / TensorFlow) articolata in tre fasi:
+Per affrontare il problema *end-to-end* su dati simulati, il package ``cmepda`` implementa una pipeline completa di **Deep Learning** (in Keras 3 / TensorFlow) articolata in cinque fasi:
 
 1. **Simulazione delle immagini**: generazione di immagini binarie :math:`64 \times 64` contenenti da :math:`1` a :math:`N_{\max}` anelli con parametri geometrici controllati.
 2. **Addestramento della rete neurale**: utilizzo del layer custom ``AddCoords2D`` (CoordConv) per fornire a una rete convoluzionale multi-testa le coordinate normalizzate dei pixel, addestrata tramite funzione di costo mascherata e metriche invarianti alle permutazioni dei possibili ordini degli anelli all'interno dell'immagine.
@@ -30,17 +30,38 @@ L'architettura e la funzione di costo sono progettate per gestire eventi fino a 
 :math:`N_{\max} = 6` anelli per immagine. Questa scelta riflette sia il dominio applicativo sia
 la struttura algoritmica della loss:
 
-- **Significato fisico**: nei rivelatori Cherenkov di riferimento (come i RICH), la molteplicità tipica di anelli ricostruiti per singolo evento non supera i **5 anelli**; fissare :math:`N_{\max} = 6` copre quindi interamente lo spazio fisico di interesse lasciando un margine di sicurezza.
+- **Significato fisico**: nei rivelatori Cherenkov di riferimento (come i RICH), la molteplicità tipica di anelli ricostruiti per singolo evento non supera i **5 anelli** ; fissare :math:`N_{\max} = 6` copre quindi interamente lo spazio fisico di interesse lasciando un margine di sicurezza. Comunque nell'esperimento di ispirazione (NA62) per la natura dei decadimenti interessati la maggior parte degli eventi triggerati ha 1 o 3 anelli, con una frazione trascurabile di eventi a 5 anelli, per questo si mettono a disposizione anche modelli addestrati con :math:`N_{\max} = 3` anelli per applicazioni più specifiche.
 - **Complessità della funzione di costo**: per garantire l'invarianza rispetto all'ordinamento degli anelli predetti, la loss custom valuta tutte le :math:`N!` permutazioni possibili tra predizioni e *ground truth*, con complessità fattoriale **O(N!)**. Fino a :math: **N ≤ 6** (:math:`6! = 720` permutazioni) questo approccio è computazionalmente efficiente su GPU; qualora si volesse estendere il modello a molteplicità sensibilmente più elevate (:math:`N > 6`), risulterebbe preferibile sostituire il calcolo su tutte le permutazioni con l'**algoritmo ungherese** (*linear sum assignment*), con complessità polinomiale **O(N³)**.
+
 
 Modelli pre-addestrati disponibili
 ----------------------------------
 
-*(Sezione predisposta per i modelli ``.keras`` addestrati inclusi nella repository)*
+Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettura
+``RingModel_PermMultiHead`` addestrati su dataset simulati fino a **2.400.000** eventi
+nelle principali configurazioni fisiche:
 
-Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettura ``RingModel_PermMultiHead`` addestrati su dataset simulati da (NSAMPLES) eventi nelle principali configurazioni fisiche:
+Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettura
+``RingModel_PermMultiHead`` addestrati su dataset simulati fino a **2.400.000** eventi
+nelle principali configurazioni fisiche. I risultati e le metriche di valutazione di
+ciascun modello sono riportati nella sezione **Risultati sperimentali** (pagina ``results``):
 
-*(lista delle configurazioni dei modelli riportati)*
+
+
+- **``model_3c_0.py``**: fino a **3 anelli**, **0 punti di rumore**,
+  anelli generati internamente alla matrice :math:`64 \times 64`, addestrato su
+  **1.700.000** eventi.
+- **``model_3c_3.py``**: fino a **3 anelli**, **3 punti di rumore** (``NOISE_DOTS = 3``),
+  anelli e centri ammessi anche fuori dalla matrice (``OUT_RING = 1``, ``OUT_CENTER = 1``),
+  addestrato su **2.400.000** eventi.
+- **``model_3c_5.py``**: fino a **3 anelli**, **5 punti di rumore** (``NOISE_DOTS = 5``),
+  anelli e centri ammessi anche fuori dalla matrice (``OUT_RING = 1``, ``OUT_CENTER = 1``),
+  addestrato su **2.400.000** eventi.
+- **``model_5c_0.py``**: fino a **5 anelli**, **0 punti di rumore** (``NOISE_DOTS = 0``),
+  anelli e centri ammessi anche fuori dalla matrice (``OUT_RING = 1``, ``OUT_CENTER = 1``),
+  addestrato su **1.900.000** eventi.
+
+
 
 .. toctree::
    :maxdepth: 2
@@ -49,3 +70,6 @@ Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettu
    usage
    results
    api
+
+
+

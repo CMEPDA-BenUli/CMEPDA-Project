@@ -1,8 +1,14 @@
+
 Risultati Sperimentali e Verifiche
 ==================================
 
-Questa sezione raccoglie i test di verifica effettuati sui modelli pre-addestrati tramite il modulo di inferenza ``cmepda.predict``
-e gli esperimenti di *domain adaptation* condotti con il modulo ``cmepda.fine_tuning``.
+Questa sezione raccoglie i test di verifica effettuati sui modelli pre-addestrati tramite il modulo di inferenza ``cmepda.predict``,
+gli esperimenti di *domain adaptation* condotti con il modulo ``cmepda.fine_tuning`` e i risultati quantitativi
+(accuratezza sul conteggio e MAE), corredati dalle specifiche di generazione dei dati, da esempi visivi delle predizioni
+e dalle curve di addestramento (*loss history*) per i modelli principali.
+
+
+
 
 Inferenza sui modelli pre-addestrati (``predict.py``)
 -----------------------------------------------------
@@ -112,3 +118,122 @@ Analisi del confronto
    :align: center
 
    **3. Dopo il Secondo Fine-Tuning (Full FT, 20.000 eventi)**: riduzione delle doppie predizioni su singoli anelli (es. Evento #8) e massima precisione geometrica (87.80%).
+
+
+
+
+
+
+Risultati, generazione dati, esempi e Loss History dei modelli
+--------------------------------------------------------------
+
+Vengono qui riepilogati i parametri di generazione dei dati e i risultati sul test set
+(accuratezza sul conteggio e errore assoluto medio **MAE**) per i modelli principali,
+insieme a esempi visivi delle predizioni e alle curve di costo (*loss history*).
+
+Specifiche di generazione dei dati e prestazioni
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Tutti i dataset sono costituiti da immagini :math:`64 \times 64` con raggi in
+:math:`[9.0, 22.0]\,\text{px}` (``SIGMA_R = 0.7``) e numero di punti per anello in
+``[9, 25]``, ma differiscono per numero massimo di cerchi, rumore e vincoli geometrici
+rispetto ai bordi della matrice:
+
+- **``OUT_RING = 0, OUT_CENTER = 0``**: l'intero anello deve restare dentro la matrice :math:`64 \times 64`.
+- **``OUT_RING = 1, OUT_CENTER = 0``**: l'anello può uscire dai bordi, ma il centro resta dentro :math:`[0, 64)`.
+- **``OUT_RING = 1, OUT_CENTER = 1``**: anche il centro può collocarsi fuori dalla matrice (archi parziali), con almeno ``MIN_DOT_OUT = 5`` punti visibili.
+
+.. list-table:: Generazione dati, accuratezza sul conteggio e MAE dei modelli principali
+   :header-rows: 1
+   :widths: 18 26 12 13 13 18
+
+   * - Modello
+     - Generazione dati (cerchi, rumore, bordi, campioni)
+     - Acc. conteggio
+     - MAE totale
+     - MAE centri
+     - MAE raggi
+   * - **``model_3c_0.py``** (``model_3c_0`` )
+     - Fino a 3 cerchi, rumore ``0``, interni (:math:`64 \times 64`), 1.700.000 campioni
+     - **98.92%**
+     - **0.81 px**
+     - 0.84 px
+     - 0.74 px
+   * - **``model_3c_2.py``** (``model_3c_3``)
+     - Fino a 3 cerchi, rumore ``3``, ``OUT_RING=1, OUT_CENTER=1``, 2.400.000 campioni
+     - **96.03%**
+     - **2.13 px**
+     - 2.26 px
+     - 1.86 px
+   * - **``model_3c_1.py``** (``model_3c_5``)
+     - Fino a 3 cerchi, rumore ``5``, ``OUT_RING=1, OUT_CENTER=1``, 2.400.000 campioni
+     - **94.42%**
+     - **2.35 px**
+     - 2.54 px
+     - 1.97 px
+   * - **``model_5c_0.py``** (``model_5c_0``)
+     - Fino a 5 cerchi, rumore ``0``, ``OUT_RING=1, OUT_CENTER=1``, 1.900.000 campioni
+     - **92.25%**
+     - **2.67 px**
+     - 2.94 px
+     - 2.14 px
+
+*(Nota: gli script dei modelli sono caricati nella repository e presentano leggere differenze architetturali e di configurazione tra loro.).*
+*(Nota: in ``model_5c_0.py`` è riportata anche una verifica su 3 cerchi con rumore con accuratezza del conteggio al 33.54% e MAE complessivo di 14.69 px; questo mostra come poco rumore influisce sulle predizioni.)*
+
+Esempi di predizioni e Loss History
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. figure:: _static/trained_models/test_predictions_3c_0.png
+   :width: 85%
+   :align: center
+
+   **Esempio di predizioni (``model_3c_0``)**: fino a 3 anelli interni senza rumore (accuratezza conteggio 98.92%, MAE totale 0.81 px); ricostruzione molto precisa di centri e raggi su eventi puliti.
+
+.. figure:: _static/trained_models/training_history_3c_0.png
+   :width: 85%
+   :align: center
+
+   **Loss history (``model_3c_0``)**: andamento delle curve di training e validation (loss complessiva, conteggio e coordinate) durante l'addestramento su 1.700.000 eventi senza rumore.
+
+.. figure:: _static/trained_models/test_predictions_3c_3.png
+   :width: 85%
+   :align: center
+
+   **Esempio di predizioni (``model_3c_3``)**: fino a 3 anelli con 3 punti di rumore e bordi aperti (accuratezza conteggio 96.03%, MAE totale 2.13 px); buona separazione tra anelli/archi reali e punti spuri.
+
+.. figure:: _static/trained_models/training_history_3c_3.png
+   :width: 85%
+   :align: center
+
+   **Loss history (``model_3c_3``)**: evoluzione delle funzioni di costo su training e validation set su 2.400.000 eventi con ``NOISE_DOTS = 3``.
+
+.. figure:: _static/trained_models/test_predictions_3c_5.png
+   :width: 85%
+   :align: center
+
+   **Esempio di predizioni (``model_3c_5``)**: fino a 3 anelli con 5 punti di rumore e bordi aperti (accuratezza conteggio 94.42%, MAE totale 2.35 px); leggero aumento dell'incertezza geometrica al crescere del rumore.
+
+.. figure:: _static/trained_models/training_history_3c_5.png
+   :width: 85%
+   :align: center
+
+   **Loss history (``model_3c_5``)**: andamento della loss di addestramento e validazione su 2.400.000 eventi con ``NOISE_DOTS = 5``.
+
+.. figure:: _static/trained_models/test_predictions_5c_0.png
+   :width: 85%
+   :align: center
+
+   **Esempio di predizioni (``model_5c_0``)**: fino a 5 anelli senza rumore con bordi aperti (accuratezza conteggio 92.25%, MAE totale 2.67 px); ricostruzione in presenza di maggiore molteplicità e possibili sovrapposizioni.
+
+.. figure:: _static/trained_models/test_predictions_5c_0_on_noise.png
+   :width: 85%
+   :align: center
+
+   **Verifica fuori dominio su rumore (``model_5c_0``)**: test di ``model_5c_0`` su 3 anelli con rumore (accuratezza conteggio 33.54%, MAE totale 14.69 px), che illustra il degrado quando il rumore non è presente in training.
+
+.. figure:: _static/trained_models/training_history_5c_0.png
+   :width: 85%
+   :align: center
+
+   **Loss history (``model_5c_0``)**: andamento delle curve di training e validation loss durante l'addestramento su 1.900.000 eventi fino a 5 anelli senza rumore.
