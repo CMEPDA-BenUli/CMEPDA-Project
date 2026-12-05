@@ -4,7 +4,7 @@
 
 Repository per il progetto d'esame del corso di **Computing Methods for Experimental Physics and Data Analysis** (Università di Pisa).
 
-Il package `cmepda` implementa una pipeline *end-to-end* di Deep Learning (Keras 3 / TensorFlow) per la simulazione, il riconoscimento del numero di anelli e la ricostruzione geometrica $(x_c, y_c, r)$ di anelli circolari sovrapposti su immagini $64 \times 64$ con rumore. Nella cartella models/ sono messi a disposizione modelli già allenati (.keras) insieme ai relativi script di configurazione (con leggere differenze tra loro); per tutti i dettagli e i risultati si rimanda alla documentazione.
+Il package `cmepda` implementa una pipeline *end-to-end* di Deep Learning (Keras 3 / TensorFlow) per la simulazione, il riconoscimento del numero di anelli e la ricostruzione geometrica $(x_c, y_c, r)$ di anelli circolari sovrapposti su immagini $64 \times 64$ con rumore. Nella cartella `models/` sono messi a disposizione modelli già allenati (`.keras`) insieme ai relativi script di configurazione (con leggere differenze tra loro); per tutti i dettagli e i risultati si rimanda alla documentazione.
 
 ## Avvio rapido
 
