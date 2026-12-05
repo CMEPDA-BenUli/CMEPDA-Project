@@ -114,3 +114,5 @@ def build_ring_model(
         },
     )
     return model
+
+
