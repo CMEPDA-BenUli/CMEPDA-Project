@@ -39,10 +39,6 @@ Modelli pre-addestrati disponibili
 
 Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettura
 ``RingModel_PermMultiHead`` addestrati su dataset simulati fino a **2.400.000** eventi
-nelle principali configurazioni fisiche:
-
-Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettura
-``RingModel_PermMultiHead`` addestrati su dataset simulati fino a **2.400.000** eventi
 nelle principali configurazioni fisiche. I risultati e le metriche di valutazione di
 ciascun modello sono riportati nella sezione **Risultati sperimentali** (pagina ``results``):
 
