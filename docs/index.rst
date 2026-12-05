@@ -23,9 +23,29 @@ Per affrontare il problema *end-to-end* su dati simulati, il package ``cmepda`` 
 4. **Fine-tuning selettivo**: adattamento di un modello ``.keras`` già addestrato tramite controllo dello stato allenabile dei layer, compilazione con learning rate e pesi dedicati e salvataggio del miglior checkpoint e del modello aggiornato.
 5. **Inferenza su nuovi dati**: esecuzione diretta delle predizioni di conteggio e geometria :math:`(x_c, y_c, r)` su nuovi array di immagini con esportazione facoltativa in formato JSON e grafici.
 
+Limiti fisici e complessità computazionale
+------------------------------------------
+
+L'architettura e la funzione di costo sono progettate per gestire eventi fino a un massimo di
+:math:`N_{\max} = 6` anelli per immagine. Questa scelta riflette sia il dominio applicativo sia
+la struttura algoritmica della loss:
+
+- **Significato fisico**: nei rivelatori Cherenkov di riferimento (come i RICH), la molteplicità tipica di anelli ricostruiti per singolo evento non supera i **5 anelli**; fissare :math:`N_{\max} = 6` copre quindi interamente lo spazio fisico di interesse lasciando un margine di sicurezza.
+- **Complessità della funzione di costo**: per garantire l'invarianza rispetto all'ordinamento degli anelli predetti, la loss custom valuta tutte le :math:`N!` permutazioni possibili tra predizioni e *ground truth*, con complessità fattoriale **O(N!)**. Fino a :math: **N ≤ 6** (:math:`6! = 720` permutazioni) questo approccio è computazionalmente efficiente su GPU; qualora si volesse estendere il modello a molteplicità sensibilmente più elevate (:math:`N > 6`), risulterebbe preferibile sostituire il calcolo su tutte le permutazioni con l'**algoritmo ungherese** (*linear sum assignment*), con complessità polinomiale **O(N³)**.
+
+Modelli pre-addestrati disponibili
+----------------------------------
+
+*(Sezione predisposta per i modelli ``.keras`` addestrati inclusi nella repository)*
+
+Nella repository sono messi a disposizione i pesi pre-addestrati dell'architettura ``RingModel_PermMultiHead`` addestrati su dataset simulati da (NSAMPLES) eventi nelle principali configurazioni fisiche:
+
+*(lista delle configurazioni dei modelli riportati)*
+
 .. toctree::
    :maxdepth: 2
    :caption: Indice dei contenuti:
 
    usage
+   results
    api
