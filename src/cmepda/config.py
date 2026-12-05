@@ -49,11 +49,11 @@ DROPOUT_COUNT = 0.40
 
 # Parametri predizioni
 INPUT_DATA_PREDICTION_PATH = "dati_da_predirre"
-MODEL_PREDICTION_PATH = "risultati_M/ring_model_M_best.keras"
+MODEL_PREDICTION_PATH = "models/ring_model_c3_0.keras"
 OUTPUT_PREDICTION_NPZ_PATH = "predizioni_npz"
 
 # parametri Fine tuning 
-MODEL_TUNING_PATH = "models/best_model.keras"
+MODEL_TUNING_PATH = "models/best_model_c3_0.keras"
 FINE_TUNING_CHECKPOINT_PATH = "checkpoints/fine_tuned_best.keras"
 FINE_TUNING_OUTPUT_MODEL_PATH = "models/fine_tuned_model.keras"
 FINE_TUNING_TRAIN_DATA_PATH = "data/train.npz"
