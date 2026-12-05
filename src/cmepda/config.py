@@ -44,7 +44,7 @@ L2_SHARED = 1e-5
 L2_COUNT = 5e-4
 L2_COORDS = 1e-6
 DROPOUT_COUNT = 0.40
-
+DROPOUT_SHARED = 0.1
 
 
 # Parametri predizioni
