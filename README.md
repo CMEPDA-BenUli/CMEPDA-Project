@@ -30,6 +30,7 @@ Test e documentazione:
 pytest                                       # Esecuzione unit test
 sphinx-build -b html docs docs/_build/html   # Compilazione documentazione
 ```
+I risultati sperimentali delle verifiche di inferenza (`predict.py`) e degli esperimenti di domain adaptation (`fine_tuning.py`) sono raccolti nella documentazione Sphinx in `docs/results.rst`.
 
 ## Autori
 * Alessia Benesperi
