@@ -179,7 +179,7 @@ rispetto ai bordi della matrice:
      - 2.14 px
 
 *(Nota: gli script dei modelli sono caricati nella repository e presentano leggere differenze architetturali e di configurazione tra loro.).*
-*(Nota: in ``model_5c_0.py`` è riportata anche una verifica su 3 cerchi con rumore con accuratezza del conteggio al 33.54% e MAE complessivo di 14.69 px; questo mostra come poco rumore influisce sulle predizioni.)*
+*(Nota.2: in ``model_5c_0.py`` è riportata anche una verifica su 3 cerchi con rumore con accuratezza del conteggio al 33.54% e MAE complessivo di 14.69 px; questo mostra come poco rumore influisce sulle predizioni.)*
 
 Esempi di predizioni e Loss History
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
