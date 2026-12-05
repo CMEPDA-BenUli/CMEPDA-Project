@@ -132,7 +132,7 @@ Vengono qui riepilogati i parametri di generazione dei dati e i risultati sul te
 insieme a esempi visivi delle predizioni e alle curve di costo (*loss history*).
 
 Specifiche di generazione dei dati e prestazioni
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Tutti i dataset sono costituiti da immagini :math:`64 \times 64` con raggi in
 :math:`[9.0, 22.0]\,\text{px}` (``SIGMA_R = 0.7``) e numero di punti per anello in
