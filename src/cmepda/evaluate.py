@@ -1,9 +1,10 @@
 """Script di valutazione e visualizzazione per il modello RingModel_PermMultiHead.
 
-Carica il modello addestrato e lo storico delle metriche da ``risultati_M/``,
-valuta le prestazioni sul test set ``test.npz`` mediante abbinamento invariante
-alle permutazioni, e salva i grafici delle curve di apprendimento e degli esempi
-predetti.
+Carica il modello dalla cartella configurata in ``config.DIR_MODEL_EVALUATION``
+e lo storico delle metriche da ``config.OUTPUT_DIR``.
+Valuta le prestazioni sul test set ``test.npz`` mediante abbinamento
+invariante alle permutazioni e salva i grafici delle curve di apprendimento
+e degli esempi predetti.
 """
 
 from itertools import permutations
@@ -220,16 +221,18 @@ def plot_test_predictions(
     plt.close(fig)
     print(f"Griglia predizioni salvata in: {out_path}")
 
-
 def evaluate(
     output_dir: str = config.OUTPUT_DIR,
-    model_filename: str = "ring_model_M_best.keras",
+    model_dir: str = config.DIR_MODEL_EVALUATION,
+    model_filename: str = config.MODEL_TO_EVALUATE,
 ) -> None:
-    """Esegue l'intera pipeline di valutazione sul test set e salva i grafici.
+    """Esegue la valutazione del modello sul test set e salva i grafici.
 
     Args:
-        output_dir (str): Cartella contenente modello, history e sottocartella immagini.
-        model_filename (str): Nome del file ``.keras`` da valutare dentro ``output_dir``.
+        output_dir (str): Cartella contenente lo storico e destinazione
+            dei grafici di valutazione.
+        model_dir (str): Cartella contenente il modello da valutare.
+        model_filename (str): Nome del modello Keras da caricare.
     """
     images_dir = os.path.join(output_dir, "immagini_M")
     os.makedirs(images_dir, exist_ok=True)
@@ -238,12 +241,13 @@ def evaluate(
     history_path = os.path.join(output_dir, "history_M.json")
     plot_training_history(history_path, images_dir)
 
-    # 2. Caricamento dati di test e modello addestrato
+    # 2. Caricamento dati di test e modello
     x_test, y_count_test, y_coords_test = load_test_data(
         dataset_dir=config.DATASET_DIR,
         img_size=config.IMG_SIZE,
     )
-    model_path = os.path.join(output_dir, model_filename)
+
+    model_path = os.path.join(model_dir, model_filename)
     ring_model = load_trained_model(model_path)
 
     # 3. Predizione sul test set e conversione in pixel
@@ -258,15 +262,21 @@ def evaluate(
         )
 
     pred_counts = np.argmax(preds["count"], axis=1) + 1
-    preds_rings = preds["coords"].reshape(-1, config.MAX_RINGS, 3) * float(config.IMG_SIZE)
+    preds_rings = (
+        preds["coords"].reshape(-1, config.MAX_RINGS, 3)
+        * float(config.IMG_SIZE)
+    )
 
     true_counts = np.argmax(y_count_test, axis=1) + 1
     y_test_rings = y_coords_test.reshape(-1, config.MAX_RINGS, 3)
 
     # 4. Calcolo metriche e salvataggio griglia eventi
-    compute_test_metrics(true_counts, pred_counts, y_test_rings, preds_rings)
+    compute_test_metrics(
+        true_counts, pred_counts, y_test_rings, preds_rings
+    )
     plot_test_predictions(
-        x_test, true_counts, pred_counts, y_test_rings, preds_rings, images_dir
+        x_test, true_counts, pred_counts,
+        y_test_rings, preds_rings, images_dir
     )
 
 

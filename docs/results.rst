@@ -17,7 +17,7 @@ Tre modelli pre-addestrati sono stati valutati su campioni indipendenti generati
 seed dedicati non visti in fase di addestramento). Per ciascun modello sono state misurate:
 
 - **Accuratezza sul conteggio**: percentuale di eventi in cui il numero predetto di anelli coincide con quello reale.
-- **MAE centro e raggio**: errore assoluto medio in pixel tra anelli predetti e reali (calcolato sugli eventi con conteggio esatto tramite abbinamento ottimo).
+- **MAE centro e raggio**: errore assoluto medio in pixel tra anelli reali e predetti, calcolato su tutti gli eventi tramite abbinamento ottimo invariante alle permutazioni.
 
 .. list-table:: Riepilogo delle prestazioni dei modelli pre-addestrati (i parametri non specificati si riferiscono ai valori di default)
    :header-rows: 1
@@ -159,13 +159,13 @@ rispetto ai bordi della matrice:
      - **0.81 px**
      - 0.84 px
      - 0.74 px
-   * - **``model_3c_2.py``** (``model_3c_3``)
+   * - **``model_3c_3.py``** (``model_3c_3``)
      - Fino a 3 cerchi, rumore ``3``, ``OUT_RING=1, OUT_CENTER=1``, 2.400.000 campioni
      - **96.03%**
      - **2.13 px**
      - 2.26 px
      - 1.86 px
-   * - **``model_3c_1.py``** (``model_3c_5``)
+   * - **``model_3c_5.py``** (``model_3c_5``)
      - Fino a 3 cerchi, rumore ``5``, ``OUT_RING=1, OUT_CENTER=1``, 2.400.000 campioni
      - **94.42%**
      - **2.35 px**
@@ -239,3 +239,71 @@ I cerchi verdi sono quelli esatti da predirre, quelli rossi sono i predetti dall
    :align: center
 
    **Loss history (``model_5c_0``)**: andamento delle curve di training e validation loss durante l'addestramento su 1.900.000 eventi fino a 5 anelli senza rumore.
+
+
+
+Confronto diretto tra rete neurale e algoritmo Histogram
+--------------------------------------------------------
+
+Il confronto sperimentale è stato effettuato sui medesimi **10.000 eventi** del test set ``dataset/test.npz``, generato con immagini di dimensione :math:`64 \times 64`, fino a 3 anelli per evento, 2 punti di rumore e possibilità di anelli e centri esterni alla matrice (``OUT_RING = 1``, ``OUT_CENTER = 1``).
+
+Sono stati confrontati il modello neurale pre-addestrato ``ring_model_3c_3.keras`` e l'algoritmo Histogram implementato su GPU tramite PyCUDA.
+
+.. list-table:: Confronto delle prestazioni sul test set (10.000 eventi)
+   :header-rows: 1
+   :widths: 18 14 14 14 14 13 13
+
+   * - Metodo
+     - Accuratezza (%)
+     - MAE centri (px)
+     - MAE raggi (px)
+     - MAE totale (px)
+     - Tempo totale (s)
+     - Tempo medio (ms/evento)
+   * - Rete neurale
+     - **96.40**
+     - **2.20**
+     - 1.84
+     - **2.08**
+     - 8.998
+     - 0.900
+   * - Histogram GPU
+     - 92.40
+     - 3.56
+     - **1.78**
+     - 2.97
+     - **1.820**
+     - **0.182**
+
+**Analisi dei risultati**
+
+La rete neurale ottiene un'accuratezza sul conteggio del **96.40%**, superiore di 4 punti percentuali rispetto al 92.40% raggiunto da Histogram. Anche la ricostruzione geometrica complessiva risulta migliore per la rete neurale, con un MAE totale di 2.08 px contro i 2.97 px di Histogram. In particolare, la differenza più evidente riguarda la stima dei centri, mentre Histogram ottiene un MAE leggermente inferiore sui raggi (1.78 px contro 1.84 px).
+
+Dal punto di vista computazionale, Histogram richiede 1.820 s per elaborare l'intero test set, con un tempo medio di 0.182 ms per evento. La rete neurale richiede invece 8.998 s per l'inferenza e la formattazione dei risultati, pari a 0.900 ms per evento. Nell'intervallo effettivamente misurato, Histogram risulta quindi circa **4.95 volte più veloce**.
+
+**Nota sui tempi di esecuzione:** le misurazioni non comprendono esattamente le stesse operazioni. Per la rete neurale il tempo riportato comprende ``model.predict()`` e la formattazione delle predizioni, escludendo il caricamento del modello, il warm-up e la preparazione degli input. Per Histogram il tempo comprende l'estrazione degli hit sulla CPU, l'allocazione dei buffer GPU, i trasferimenti tra CPU e GPU, l'esecuzione dei kernel e il riordinamento delle predizioni. Sono invece esclusi il caricamento del dataset, la costruzione della griglia dei centri e la compilazione dei kernel CUDA. Il rapporto tra i tempi va pertanto interpretato come indicativo e non come un confronto completamente equivalente.
+
+Le metriche geometriche sono calcolate mediante abbinamento ottimo invariante alle permutazioni, confrontando i parametri predetti con quelli reali. L'accuratezza del conteggio viene valutata separatamente.
+
+
+Confronto visivo delle ricostruzioni
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Per completare il confronto quantitativo, vengono riportate le ricostruzioni
+dei primi 30 eventi del test set effettuate dai due algoritmi.
+Le immagini sono presentate nello stesso ordine, in modo da consentire
+un confronto diretto evento per evento.
+
+Gli anelli reali sono rappresentati in verde tratteggiato, mentre quelli
+ricostruiti dai due metodi sono rappresentati in rosso.
+
+.. list-table:: Confronto visivo delle predizioni sui primi 30 eventi
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Rete neurale
+     - Histogram GPU
+   * - .. image:: _static/comparison/nn_predictions.png
+          :width: 100%
+     - .. image:: _static/comparison/histogram_predictions.png
+          :width: 100%
