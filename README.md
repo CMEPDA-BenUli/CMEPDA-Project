@@ -12,9 +12,11 @@ Nella cartella `models/` sono messi a disposizione modelli neurali già allenati
 ## Avvio rapido 
 
 ```bash
-git clone [https://github.com/CMEPDA-BenUli/CMEPDA-Project.git](https://github.com/CMEPDA-BenUli/CMEPDA-Project.git)
+git clone https://github.com/CMEPDA-BenUli/CMEPDA-Project.git
 cd CMEPDA-Project
 pip install -e ".[dev,docs]"
+# Oppure, su macchine con GPU NVIDIA e toolkit CUDA per eseguire l'algoritmo Histogram:
+pip install -e ".[dev,docs,gpu]"
 ```
 
 Esecuzione della pipeline per la NN:
@@ -45,7 +47,7 @@ python -m cmepda.histogram_parallel_gpu
 Per salvare le predizioni generate:
 
 ```bash
-python -m cmepda.histogram_parallel_gpu --save-predictions
+python -m cmepda.histogram_parallel_gpu --save-predictions --save-plot
 ```
 
 
