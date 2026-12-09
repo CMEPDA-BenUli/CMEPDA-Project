@@ -32,7 +32,8 @@ from __future__ import annotations
 
 import time
 from typing import Dict
-
+import os
+from itertools import permutations
 import numpy as np
 import pycuda.autoinit  # Crea il contesto CUDA una sola volta.
 import pycuda.driver as cuda
@@ -1076,292 +1077,172 @@ def run_histogram(
 
 
 
-def evaluate_histogram_geometry(
-        preds: np.ndarray,
-        pred_counts: np.ndarray,
-        targets: np.ndarray,
-        true_counts: np.ndarray,
-        images: np.ndarray | None = None,
-        center_tol: float = 2.0,
-        radius_tol: float = 2.0,
-        plot_first: int = 15
-    ) -> list[dict]:
-    """Valuta le predizioni Histogram mediante matching ottimale e visualizza i primi eventi.
+def load_test_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Carica il test set generato dal modulo di creazione del dataset.
 
-    Abbina i cerchi predetti a quelli reali risolvendo il problema di
-    assegnamento lineare (:func:`scipy.optimize.linear_sum_assignment`)
-    su una matrice di costo quadratico normalizzato, filtrando gli
-    abbinamenti con:
+    Legge il file ``test.npz`` dalla directory definita in
+    :mod:`cmepda.config` e converte le coordinate normalizzate
+    dei cerchi in pixel.
 
-    - errore sul centro ``<= center_tol``;
-    - errore sul raggio ``<= radius_tol``.
+    Le immagini vengono adattate al formato tridimensionale
+    ``(N, H, W)`` richiesto dall'algoritmo Histogram.
 
-    Stampa a schermo le metriche globali (Precision, Recall, F1-score,
-    accuratezza sugli eventi esatti ed errori medi) e, se ``images`` è
-    fornito, genera una griglia grafica per i primi ``plot_first`` eventi.
+    :returns:
+        Tupla contenente:
 
-    Args:
-        preds:
-            Array delle predizioni con forma ``(N, max_rings, >=3)`` nel
-            formato ``(cx, cy, r, ...)``.
-        pred_counts:
-            Array 1D con il numero di cerchi predetti validi per ciascun evento.
-        targets:
-            Array dei cerchi reali (ground truth) con forma ``(N, max_rings, >=3)``.
-        true_counts:
-            Array 1D con il numero di cerchi reali per ciascun evento.
-        images:
-            Batch opzionale di immagini ``(N, H, W)`` da visualizzare.
-            Se ``None``, non viene generato alcun grafico.
-        center_tol:
-            Tolleranza massima (in pixel) sulla distanza euclidea tra i centri.
-        radius_tol:
-            Tolleranza massima (in pixel) sulla differenza dei raggi.
-        plot_first:
-            Numero massimo di eventi da mostrare nella figura riepilogativa.
+        - ``images``: immagini di test, shape ``(N, H, W)``,
+          dtype ``np.float32``.
+        - ``true_counts``: numero reale di cerchi per evento,
+          shape ``(N,)``.
+        - ``targets``: parametri geometrici reali ``[xc, yc, r]``
+          in pixel, shape ``(N, MAX_RINGS, 3)``.
 
-    Returns:
-        list[dict]:
-            Lista di dizionari (uno per evento) con le chiavi ``event``,
-            ``predicted``, ``real``, ``TP``, ``FP`` e ``FN``.
+    :rtype: tuple[np.ndarray, np.ndarray, np.ndarray]
+
+    :raises FileNotFoundError:
+        Se il file ``test.npz`` non esiste nella directory
+        ``config.DATASET_DIR``.
     """
+    test_path = os.path.join(config.DATASET_DIR, "test.npz")
 
-    from scipy.optimize import linear_sum_assignment
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Circle
+    if not os.path.exists(test_path):
+        raise FileNotFoundError(f"Dataset di test non trovato: {test_path}")
 
-    total_tp = total_fp = total_fn = 0
-    exact_events = 0
-    center_errors = []
-    radius_errors = []
-    details = []
+    with np.load(test_path) as data:
+        images = np.ascontiguousarray(data["x_test"][..., 0], dtype=np.float32)
+        true_counts = np.argmax(data["y_count_test"], axis=1) + 1
+        targets = data["y_coords_test_norm"] * float(config.IMG_SIZE)
 
-    for i in range(len(true_counts)):
-
-        pred = np.asarray(preds[i, :pred_counts[i], :3], dtype=float)
-        true = np.asarray(targets[i, :true_counts[i], :3], dtype=float)
-
-        n_pred, n_true = len(pred), len(true)
-
-        # Matrice dei costi tra cerchi predetti e reali.
-        if n_pred > 0 and n_true > 0:
-
-            dx = pred[:, None, 0] - true[None, :, 0]
-            dy = pred[:, None, 1] - true[None, :, 1]
-
-            center_err = np.sqrt(dx**2 + dy**2)
-            radius_err = np.abs(
-                pred[:, None, 2] - true[None, :, 2]
-            )
-
-            valid = (
-                (center_err <= center_tol) &
-                (radius_err <= radius_tol)
-            )
-
-            cost = (
-                (center_err / center_tol)**2 +
-                (radius_err / radius_tol)**2
-            )
-
-            # Penalizza gli abbinamenti geometricamente non validi.
-            cost[~valid] = 1e6
-
-            rows, cols = linear_sum_assignment(cost)
-
-            # Mantiene soltanto gli abbinamenti validi.
-            matches = [
-                (r, c) for r, c in zip(rows, cols)
-                if valid[r, c]
-            ]
-
-            for r, c in matches:
-                center_errors.append(center_err[r, c])
-                radius_errors.append(radius_err[r, c])
-
-        else:
-            matches = []
-
-        tp = len(matches)
-        fp = n_pred - tp
-        fn = n_true - tp
-
-        total_tp += tp
-        total_fp += fp
-        total_fn += fn
-
-        if tp == n_pred == n_true:
-            exact_events += 1
-
-        details.append({
-            "event": i,
-            "predicted": n_pred,
-            "real": n_true,
-            "TP": tp,
-            "FP": fp,
-            "FN": fn
-        })
-
-    # Metriche globali.
-    precision = total_tp / (total_tp + total_fp) if total_tp + total_fp else 0
-    recall = total_tp / (total_tp + total_fn) if total_tp + total_fn else 0
-    f1 = (
-        2 * precision * recall / (precision + recall)
-        if precision + recall else 0
-    )
-
-    exact_accuracy = exact_events / len(true_counts) if len(true_counts) else 0
-
-    mean_center_error = np.mean(center_errors) if center_errors else 0
-    mean_radius_error = np.mean(radius_errors) if radius_errors else 0
-
-    print("\n--- VALUTAZIONE GEOMETRICA HISTOGRAM ---")
-    print(f"TP: {total_tp}")
-    print(f"FP: {total_fp}")
-    print(f"FN: {total_fn}")
-    print(f"Precision: {precision * 100:.2f}%")
-    print(f"Recall: {recall * 100:.2f}%")
-    print(f"F1-score: {f1 * 100:.2f}%")
-    print(f"Eventi completamente corretti: {exact_accuracy * 100:.2f}%")
-    print(f"Errore medio centro: {mean_center_error:.3f} pixel")
-    print(f"Errore medio raggio: {mean_radius_error:.3f} pixel")
-
-    # ---------------------------------------------------------
-    # Visualizzazione dei primi eventi.
-    # ---------------------------------------------------------
-    if images is not None:
-
-        n_plot = min(plot_first, len(images))
-
-        if n_plot > 0:
-            cols = 4
-            rows = int(np.ceil(n_plot / cols))
-
-            fig, axes = plt.subplots(
-                rows, cols,
-                figsize=(4 * cols, 4 * rows),
-                squeeze=False
-            )
-
-            for i, ax in enumerate(axes.flat):
-
-                if i >= n_plot:
-                    ax.axis("off")
-                    continue
-
-                ax.set_title(f"Evento {i}")
-
-                # Punti dell'immagine.
-                y, x = np.nonzero(images[i] > 0.5)
-                ax.scatter(x, y, s=12, c="black", label="Hit")
-
-                # Cerchi reali.
-                for j, (cx, cy, r) in enumerate(
-                    targets[i, :true_counts[i], :3]
-                ):
-                    ax.add_patch(Circle(
-                        (cx, cy), r,
-                        fill=False,
-                        color="green",
-                        linestyle="--",
-                        linewidth=2,
-                        label="Reale" if j == 0 else None
-                    ))
-
-                # Cerchi predetti.
-                for j, (cx, cy, r) in enumerate(
-                    preds[i, :pred_counts[i], :3]
-                ):
-                    ax.add_patch(Circle(
-                        (cx, cy), r,
-                        fill=False,
-                        color="red",
-                        linewidth=2,
-                        label="Predetto" if j == 0 else None
-                    ))
-
-                ax.set_xlim(0, images.shape[2])
-                ax.set_ylim(images.shape[1], 0)
-                ax.set_aspect("equal")
-                ax.grid(alpha=0.2)
-                ax.legend(fontsize=3, loc="upper right")
-
-            plt.tight_layout()
-            plt.show()
-
-    return details
+    return images, true_counts, targets.reshape(-1, config.MAX_RINGS, 3)
 
 
 
 
+def compute_test_metrics(
+    true_counts: np.ndarray,
+    pred_counts: np.ndarray,
+    y_test_rings: np.ndarray,
+    preds_rings: np.ndarray,
+) -> dict[str, float]:
+    """Calcola l'accuratezza del conteggio e il MAE dei parametri geometrici.
+
+    Per ciascun evento individua la permutazione dei cerchi predetti
+    che minimizza l'errore assoluto medio rispetto ai cerchi reali.
+
+    La procedura è invariante all'ordinamento dei cerchi e utilizza
+    lo stesso criterio di valutazione adottato per la rete neurale.
+
+    :param true_counts:
+        Numero reale di cerchi per evento, shape ``(N,)``.
+    :type true_counts: np.ndarray
+
+    :param pred_counts:
+        Numero di cerchi individuati da Histogram per evento,
+        shape ``(N,)``.
+    :type pred_counts: np.ndarray
+
+    :param y_test_rings:
+        Parametri geometrici reali ``[xc, yc, r]`` in pixel,
+        shape ``(N, MAX_RINGS, 3)``.
+    :type y_test_rings: np.ndarray
+
+    :param preds_rings:
+        Parametri geometrici predetti ``[xc, yc, r]`` in pixel,
+        shape ``(N, MAX_RINGS, 3)``.
+    :type preds_rings: np.ndarray
+
+    :returns:
+        Dizionario contenente le seguenti metriche:
+
+        - ``acc_conteggio``: accuratezza del conteggio dei cerchi in percentuale.
+        - ``mae_centri``: errore assoluto medio sulle coordinate dei centri,
+          espresso in pixel.
+        - ``mae_raggi``: errore assoluto medio sui raggi, espresso in pixel.
+        - ``mae_totale``: errore assoluto medio complessivo sui tre parametri,
+          espresso in pixel.
+
+    :rtype: dict[str, float]
+    """
+    all_diffs = []
+
+    for i, k in enumerate(true_counts):
+        k = int(k)
+        t_rings = y_test_rings[i, :k]
+        p_rings = preds_rings[i, :k]
+
+        best_diff = min(
+            (np.abs(t_rings - p_rings[list(p)]) for p in permutations(range(k))),
+            key=np.mean
+        )
+
+        all_diffs.append(best_diff)
+
+    diffs = np.concatenate(all_diffs, axis=0)
+
+    metrics = {
+        "acc_conteggio": float(np.mean(pred_counts == true_counts) * 100),
+        "mae_centri": float(np.mean(diffs[:, :2])),
+        "mae_raggi": float(np.mean(diffs[:, 2])),
+        "mae_totale": float(np.mean(diffs)),
+    }
+
+    print(f"1. Accuratezza conteggio anelli : {metrics['acc_conteggio']:.2f}%")
+    print(f"2. MAE medio centri (xc, yc)    : {metrics['mae_centri']:.2f} px")
+    print(f"3. MAE medio raggi (r)          : {metrics['mae_raggi']:.2f} px")
+    print(f"   MAE complessivo anelli reali : {metrics['mae_totale']:.2f} px")
+
+    return metrics
 
 
-if __name__ == "__main__":
-    from cmepda.dati_parall import genera_dataset_parallelo
 
+def main() -> None:
+    """Esegue la pipeline completa di ricostruzione e valutazione Histogram.
+
+    Carica il test set, inizializza la griglia dei centri candidati e
+    compila i kernel CUDA. Esegue quindi l'algoritmo Histogram sull'intero
+    dataset, valuta le prestazioni geometriche mediante accuratezza del
+    conteggio e MAE dei parametri [xc, yc, r], e stampa i tempi di
+    esecuzione e la profilazione delle singole fasi.
+    """
     for key in HIST_PROFILE:
         HIST_PROFILE[key] = 0.0
 
-    # Generazione del dataset
-    imgs, tgts, cnts = genera_dataset_parallelo()
+    # Caricamento test set
+    imgs, cnts, tgts = load_test_data()
 
-
+    # Inizializzazione GPU
     centers = build_center_grid()
-
-    # Compila tutti i kernel CUDA della nuova implementazione.
     gpu_kernels = compile_histogram_gpu_kernels()
-
 
     # Esecuzione Histogram
     t0 = time.perf_counter()
-
-    preds = run_histogram(
-        imgs,
-        centers,
-        gpu_kernels
-    )
-
+    preds = run_histogram(imgs, centers, gpu_kernels)
     elapsed = time.perf_counter() - t0
 
-    # Numero di anelli individuati per evento
+    # Conteggio anelli individuati
     pred_counts = np.sum(preds[:, :, 2] > 0, axis=1)
 
-    # Accuratezza sul numero di anelli
-    acc_count = np.mean(pred_counts == cnts) * 100
+    # Valutazione delle prestazioni
+    compute_test_metrics(
+        true_counts=cnts,
+        pred_counts=pred_counts,
+        y_test_rings=tgts,
+        preds_rings=preds[:, :, :3]
+    )
 
+    # Tempi di esecuzione
     print(f"\nEventi elaborati: {len(imgs)}")
     print(f"Tempo totale: {elapsed:.3f} s")
     print(f"Tempo medio per evento: {(elapsed / len(imgs)) * 1000:.2f} ms")
-    print(f"Accuratezza numero di anelli: {acc_count:.2f}%")
 
-    # Confronto dei primi eventi
-    for idx in range(min(10, len(imgs))):
-        n_true = cnts[idx]
-        n_pred = pred_counts[idx]
-
-        print(f"\n--- Evento {idx} ---")
-
-        print(f"Anelli reali ({n_true}):")
-        print(tgts[idx, :n_true])
-
-        print(f"Anelli individuati ({n_pred}):")
-        print(preds[idx, :n_pred, :3])
-
-    details = evaluate_histogram_geometry(
-        preds=preds,
-        pred_counts=pred_counts,
-        targets=tgts,
-        true_counts=cnts,
-        images=imgs,
-        plot_first=20
-    )
+    # Profilazione Histogram
     print("\n--- PROFILAZIONE HISTOGRAM ---")
 
     for name, elapsed_time in HIST_PROFILE.items():
-        percentage = elapsed_time / elapsed * 100
+        percentage = elapsed_time / elapsed * 100 if elapsed else 0
+        print(f"{name:25s}: {elapsed_time:8.3f} s ({percentage:5.1f}%)")
 
-        print(
-            f"{name:25s}: "
-            f"{elapsed_time:8.3f} s "
-            f"({percentage:5.1f}%)"
-        )
+
+if __name__ == "__main__":
+    main()
+
