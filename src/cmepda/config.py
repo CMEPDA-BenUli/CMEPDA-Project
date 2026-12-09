@@ -1,3 +1,4 @@
+"""Parametri globali di configurazione per dataset, training, valutazione e ricostruzione GPU."""
 # Parametri fisici e immagine
 IMG_SIZE = 64
 MAX_RINGS = 3
@@ -25,7 +26,7 @@ OUTPUT_DIR = "risultati_M"
 
 
 #cartella modello evaluation dati test da valutare presi da DATASET_DIR mettere la stessa cartella output del training
-# se si vuole valutare modello appena addetsrato
+# se si vuole valutare modello appena addestrato
 
 # DIR_MODEL_EVALUATION = OUTPUT_DIR
 # MODEL_TO_EVALUATE = "ring_model_M_best.keras"
