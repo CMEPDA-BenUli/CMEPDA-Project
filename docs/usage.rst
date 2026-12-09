@@ -77,6 +77,8 @@ Il flusso di lavoro è suddiviso in diversi mdouli:
 
    Esegue l'algoritmo Histogram sul test set ``dataset/test.npz``, utilizzando i parametri definiti in ``config.py``. Calcola l'accuratezza del conteggio, il MAE dei parametri geometrici e i tempi di esecuzione, consentendo il confronto diretto con la rete neurale.
 
+A seconda del dataset da analizzare, numero cerchi e rumore i parametri ideal per l'algoritmo cambiano (da cambiare in `config.py`). Se per esempio si è sicuri che i cerchi non sono fuori dall'immagine conviene aumentare la soglia dell'istogramma e del numero minimo di hit, se invece i cerchi sono anche fuori e numero minimo di hit in un cerchio è 5, conviene tenere soglie almeno sotto 4.
+
    Per salvare le predizioni e il grafico riepilogativo degli eventi ricostruiti:
 
    .. code-block:: bash
