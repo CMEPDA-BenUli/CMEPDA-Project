@@ -169,6 +169,7 @@ def test_evaluate_end_to_end_pipeline(evaluation_workspace, monkeypatch):
 
     evaluate.evaluate(
         output_dir=evaluation_workspace["out_dir"],
+        model_dir=evaluation_workspace["out_dir"],
         model_filename="ring_model_M_best.keras",
     )
 
