@@ -285,6 +285,7 @@ Dal punto di vista computazionale, Histogram richiede 1.820 s per elaborare l'in
 
 Le metriche geometriche sono calcolate mediante abbinamento ottimo invariante alle permutazioni, confrontando i parametri predetti con quelli reali. L'accuratezza del conteggio viene valutata separatamente.
 
+**Nota sui parametri di histogram:** I parametri per questa esecuzione sono gli stessi scelti per la seconda configurazione del paragrafo che segue.
 
 Confronto visivo delle ricostruzioni
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
