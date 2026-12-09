@@ -90,3 +90,4 @@ BLOCK_SIZE = 512          # numero di thread CUDA per blocco (deve essere multip
 HIST_PEEL_TOL = 1.5
 HIST_MIN_HITS = 4
 HIST_BATCH_SIZE = 32
+
