@@ -11,11 +11,13 @@ Clona il repository e installa il pacchetto ``cmepda`` insieme alle dipendenze:
    git clone https://github.com/CMEPDA-BenUli/CMEPDA-Project.git
    cd CMEPDA-Project
    pip install -e ".[dev,docs]"
+   # Oppure, su macchine con GPU NVIDIA e toolkit CUDA per eseguire l'algoritmo Histogram:
+   pip install -e ".[dev,docs,gpu]"
 
 Esecuzione della pipeline
 -------------------------
 
-Il flusso di lavoro è suddiviso in divers mdouli:
+Il flusso di lavoro è suddiviso in diversi mdouli:
 
 1. **Generazione del dataset sinteticamente simulato**:
 
@@ -61,13 +63,11 @@ Il flusso di lavoro è suddiviso in divers mdouli:
       python -m cmepda.predict --images path/to/images.npy
 
    Esegue la predizione del conteggio e delle coordinate degli anelli su nuovi array ``.npy`` o ``.npz``. Salva le predizioni in formato ``.npz`` e permette facoltativamente 
-   l'esportazione in JSON e la generazione di grafici riepilogativi.
+   l'esportazione in JSON e la generazione di grafici riepilogativi. Ad esempio, per eseguire l'inferenza direttamente sul test set generato:
 
    .. code-block:: bash
       
       python -m cmepda.predict --images dataset/test.npz --array-key x_test
-
-   esempio utilizzo.
 
 6. **Confronto con l'algoritmo Histogram su GPU**:
 
@@ -77,13 +77,13 @@ Il flusso di lavoro è suddiviso in divers mdouli:
 
    Esegue l'algoritmo Histogram sul test set ``dataset/test.npz``, utilizzando i parametri definiti in ``config.py``. Calcola l'accuratezza del conteggio, il MAE dei parametri geometrici e i tempi di esecuzione, consentendo il confronto diretto con la rete neurale.
 
-   Per salvare le predizioni:
+   Per salvare le predizioni e il grafico riepilogativo degli eventi ricostruiti:
 
    .. code-block:: bash
 
-      python -m cmepda.histogram_parallel_gpu --save-predictions
+      python -m cmepda.histogram_parallel_gpu --save-predictions --save-plot
 
-   Le predizioni vengono salvate in formato ``.npz`` nella cartella ``output_predizioni/``.
+   I file ``histogram_predictions.npz`` e ``histogram_predictions.png`` vengono salvati nella cartella ``output_predizioni/``.
 
 Esecuzione dei test
 -------------------
