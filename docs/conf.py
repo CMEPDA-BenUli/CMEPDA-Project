@@ -17,6 +17,9 @@ extensions = [
     "sphinx.ext.mathjax",    # Renderizza le formule matematiche LaTeX
 ]
 
+# Evita errori di importazione durante la build dei docs su ambienti senza GPU
+autodoc_mock_imports = ["pycuda"]
+
 templates_path = ["_templates"]
 html_static_path = ["_static"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
