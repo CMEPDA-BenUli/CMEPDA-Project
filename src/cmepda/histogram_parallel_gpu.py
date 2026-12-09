@@ -29,7 +29,7 @@ Osservazioni:
 """
 
 from __future__ import annotations
-
+import argparse
 import time
 from typing import Dict
 import os
@@ -39,6 +39,8 @@ import pycuda.autoinit  # Crea il contesto CUDA una sola volta.
 import pycuda.driver as cuda
 from pycuda.compiler import SourceModule
 from cmepda import config
+import matplotlib.pyplot as plt
+
 
 
 HIST_PROFILE = {  # Contatore per misurare i tempi delle singole fasi della pipeline
@@ -1194,9 +1196,88 @@ def compute_test_metrics(
     return metrics
 
 
+def save_histogram_predictions(
+    predictions: np.ndarray,
+    pred_counts: np.ndarray,
+    output_dir: str = config.OUTPUT_DIR_HISTOGRAM,
+    ) -> str:
+    """Salva le predizioni Histogram in formato NPZ.
+
+    :param predictions: Predizioni [xc, yc, r, votes], shape (N, MAX_RINGS, 4).
+    :param pred_counts: Numero di anelli individuati per evento, shape (N,).
+    :param output_dir: Directory di destinazione.
+
+    :returns: Percorso del file salvato.
+    :rtype: str
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, "histogram_predictions.npz")
+
+    np.savez_compressed(
+        path,
+        predictions=predictions,
+        pred_counts=pred_counts,
+    )
+
+    return path
+
+
+def plot_histogram_predictions(
+    images: np.ndarray,
+    true_counts: np.ndarray,
+    targets: np.ndarray,
+    predictions: np.ndarray,
+    output_dir: str = config.OUTPUT_DIR_HISTOGRAM,
+) -> str:
+    """Salva una griglia dei primi 30 eventi con anelli reali e predetti.
+
+    Gli anelli reali sono verdi tratteggiati, quelli predetti rossi.
+
+    :param images: Immagini di test, shape ``(N, H, W)``.
+    :param true_counts: Numero reale di anelli per evento.
+    :param targets: Coordinate reali ``[xc, yc, r]``.
+    :param predictions: Coordinate predette ``[xc, yc, r, votes]``.
+    :param output_dir: Cartella di destinazione del grafico.
+    :returns: Percorso del PNG salvato.
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    fig, axes = plt.subplots(6, 5, figsize=(16, 19))
+
+    for i, ax in enumerate(axes.flat):
+        if i >= min(30, len(images)):
+            ax.axis("off")
+            continue
+
+        ax.imshow(images[i], cmap="gray", origin="lower")
+
+        for xc, yc, r in targets[i, :int(true_counts[i])]:
+            ax.add_patch(plt.Circle(
+                (xc, yc), r, color="lime",
+                fill=False, linestyle="--", linewidth=1.5
+            ))
+
+        for xc, yc, r, _ in predictions[i][predictions[i, :, 2] > 0]:
+            ax.add_patch(plt.Circle(
+                (xc, yc), r, color="red",
+                fill=False, linewidth=1.5
+            ))
+
+        ax.set_title(f"Test #{i} | Veri: {true_counts[i]}")
+
+    plt.tight_layout()
+    path = os.path.join(output_dir, "histogram_predictions.png")
+    fig.savefig(path, dpi=300)
+    plt.close(fig)
+
+    print(f"Grafico Histogram salvato in: {path}")
+    return path
+
+
+
+
 
 def main() -> None:
-    """Esegue la pipeline completa di ricostruzione e valutazione Histogram.
+    """Esegue la pipeline completa di ricostruzione, valutazione Histogram e salvataggio predizioni eventuale..
 
     Carica il test set, inizializza la griglia dei centri candidati e
     compila i kernel CUDA. Esegue quindi l'algoritmo Histogram sull'intero
@@ -1206,6 +1287,20 @@ def main() -> None:
     """
     for key in HIST_PROFILE:
         HIST_PROFILE[key] = 0.0
+
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--save-predictions",
+        action="store_true",
+        help="Salva le predizioni Histogram in formato NPZ."
+        )
+    parser.add_argument(
+        "--save-plot",
+        action="store_true",
+        help="Genera e salva il grafico delle predizioni Histogram."
+        )
+    args = parser.parse_args()
 
     # Caricamento test set
     imgs, cnts, tgts = load_test_data()
@@ -1221,6 +1316,15 @@ def main() -> None:
 
     # Conteggio anelli individuati
     pred_counts = np.sum(preds[:, :, 2] > 0, axis=1)
+
+
+    if args.save_predictions:
+        path = save_histogram_predictions(preds, pred_counts)
+        print(f"Predizioni salvate in: {path}")
+
+    if args.save_plot:
+        plot_histogram_predictions(imgs, cnts, tgts, preds)
+
 
     # Valutazione delle prestazioni
     compute_test_metrics(
