@@ -16,6 +16,7 @@ import argparse
 import sys
 import json
 import os
+import time
 from typing import Any
 
 import keras
@@ -190,7 +191,8 @@ def predict_rings(
     batch_size: int = config.BATCH_SIZE,
     img_size: int = config.IMG_SIZE,
     max_rings: int = config.MAX_RINGS,
-) -> list[dict[str, Any]]:
+    return_timings: bool = False,
+) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], dict[str, float]]:
     """Esegue la pipeline completa di inferenza su una singola immagine o un batch.
 
     Args:
@@ -199,19 +201,49 @@ def predict_rings(
         batch_size (int): Dimensione del mini-batch per ``model.predict()``.
         img_size (int): Lato dell'immagine quadrata in pixel.
         max_rings (int): Numero massimo di anelli gestiti dal modello.
+        return_timings (bool): Se ``True``, restituisce anche un dizionario con i
+            tempi delle singole fasi in secondi.
 
     Returns:
-        predictions (list[dict[str, Any]]): Predizioni strutturate in pixel per
-            ciascun evento in input.
+        predictions: Predizioni strutturate in pixel per ciascun evento in input
+            (oppure tupla ``(predictions, timings)`` se ``return_timings=True``).
     """
+    t0 = time.perf_counter()
     prepared = prepare_input_images(images=images, img_size=img_size)
+    t_prepare = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
     trained_model = load_prediction_model(model_path=model_path)
+    t_load = time.perf_counter() - t0
+
+    # Warm-up (1 evento) per escludere l'inizializzazione iniziale di TensorFlow/cuDNN
+    if len(prepared) > 0:
+        _ = trained_model.predict(prepared[:1], batch_size=1, verbose=0)
+
+    # Inferenza pura + formattazione
+    t0 = time.perf_counter()
     raw_outputs = trained_model.predict(prepared, batch_size=batch_size, verbose=0)
-    return format_predictions(
+    t_predict = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    formatted = format_predictions(
         raw_outputs=raw_outputs,
         max_rings=max_rings,
         img_size=img_size,
     )
+    t_format = time.perf_counter() - t0
+
+    if return_timings:
+        timings = {
+            "prepare_input": t_prepare,
+            "load_model": t_load,
+            "model_predict": t_predict,
+            "format_predictions": t_format,
+            "inference_total": t_predict + t_format,
+        }
+        return formatted, timings
+
+    return formatted
 
 
 def save_predictions_json(
@@ -501,12 +533,13 @@ def main(argv: list[str] | None = None) -> list[dict[str, Any]]:
         array_key=args.array_key,
         img_size=args.img_size,
     )
-    predictions = predict_rings(
+    predictions, timings = predict_rings(
         images=images,
         model_path=args.model_path,
         batch_size=args.batch_size,
         img_size=args.img_size,
         max_rings=args.max_rings,
+        return_timings=True,
     )
     save_predictions_npz(
         predictions=predictions,
@@ -527,15 +560,19 @@ def main(argv: list[str] | None = None) -> list[dict[str, Any]]:
             output_png_path=args.output_plot,
             img_size=args.img_size,
         )
+    n_events = len(images)
+    inf_total = timings["inference_total"]
+    print("\n--- TEMPI INFERENZA RETE NEURALE ---")
+    print(f"Eventi elaborati:        {n_events}")
+    print(f"Caricamento modello:     {timings['load_model']:.3f} s (una tantum)")
+    print(f"Inferenza (predict):     {timings['model_predict']:.3f} s")
+    print(f"Formattazione output:    {timings['format_predictions']:.3f} s")
+    print(f"Tempo totale inferenza:  {inf_total:.3f} s")
+    if n_events > 0:
+        print(f"Tempo medio per evento:  {(inf_total / n_events) * 1000:.3f} ms")
 
     return predictions
 
 
 if __name__ == "__main__":
     main(sys.argv[1:])
-
-
-
-
-
-
