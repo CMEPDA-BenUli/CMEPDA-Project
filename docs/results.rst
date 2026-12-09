@@ -322,7 +322,7 @@ che gli anelli o i loro centri si trovino fuori dalla matrice.
 Di seguito vengono riportati alcuni esempi di configurazione, da considerare
 come possibili scelte e non come valori ottimali in senso assoluto.
 
-**1. Tre anelli senza rumore, completamente interni alla matrice**
+**1. Tre anelli con due punti rumore, completamente interni alla matrice**
 
 Una possibile configurazione per immagini con tre anelli, 2 punti rumore e
 con circonferenze interamente contenute nell'immagine è:
