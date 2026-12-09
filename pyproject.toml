@@ -31,6 +31,10 @@ docs = [
     "sphinx",
 ]
 
+gpu = [
+    "pycuda",
+]
+
 # Version management
 [tool.hatch.version]
 path = "src/cmepda/_version.py"
