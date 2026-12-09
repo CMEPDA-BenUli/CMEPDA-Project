@@ -184,7 +184,7 @@ rispetto ai bordi della matrice:
 Esempi di predizioni e Loss History
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-I cerchi verdi sono quelli esatti da predirre, quelli rossi sono i predetti dalla NN.
+I cerchi verdi sono quelli esatti da predire, quelli rossi sono i predetti dalla NN.
 
 .. figure:: _static/trained_models/test_predictions_3c_0.png
    :width: 85%

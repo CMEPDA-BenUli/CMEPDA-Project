@@ -75,3 +75,12 @@ Fine-Tuning (``cmepda.fine_tuning``)
    :members:
    :undoc-members:
    :show-inheritance:
+
+Ricostruzione Histogram su GPU (``cmepda.histogram_parallel_gpu``)
+------------------------------------------------------------------
+
+.. automodule:: cmepda.histogram_parallel_gpu
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :exclude-members: SOURCE

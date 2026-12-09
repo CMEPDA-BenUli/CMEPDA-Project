@@ -20,6 +20,10 @@ import importlib
 import sys
 from unittest.mock import MagicMock, patch
 
+import matplotlib
+
+matplotlib.use("Agg")
+
 import numpy as np
 import pytest
 
@@ -486,9 +490,42 @@ def test_compute_test_metrics_permutation_invariance(hist_mod):
     # Su 9 parametri reali totali: somma errori = 3.0 -> media = 1/3
     assert np.isclose(metrics["mae_totale"], 1.0 / 3.0)
 
+def test_save_and_plot_histogram_predictions(hist_mod, tmp_path):
+    """Verifica il salvataggio su disco dell'archivio NPZ e della griglia PNG."""
+    imgs = np.zeros((2, 16, 16), dtype=np.float32)
+    cnts = np.array([1, 1], dtype=np.int32)
+    tgts = np.array(
+        [
+            [[8.0, 8.0, 4.0], [0.0, 0.0, 0.0]],
+            [[6.0, 6.0, 3.0], [0.0, 0.0, 0.0]],
+        ],
+        dtype=np.float32,
+    )
+    preds = np.array(
+        [
+            [[8.0, 8.0, 4.0, 12.0], [0.0, 0.0, 0.0, 0.0]],
+            [[6.0, 6.0, 3.0, 10.0], [0.0, 0.0, 0.0, 0.0]],
+        ],
+        dtype=np.float32,
+    )
+    pred_counts = np.array([1, 1], dtype=np.int32)
 
-def test_main_end_to_end_pipeline(hist_mod, capsys):
+    npz_path = hist_mod.save_histogram_predictions(preds, pred_counts, output_dir=str(tmp_path))
+    assert npz_path.endswith("histogram_predictions.npz")
+    with np.load(npz_path) as data:
+        np.testing.assert_allclose(data["predictions"], preds)
+        np.testing.assert_array_equal(data["pred_counts"], pred_counts)
+
+    png_path = hist_mod.plot_histogram_predictions(
+        imgs, cnts, tgts, preds, output_dir=str(tmp_path)
+    )
+    assert png_path.endswith("histogram_predictions.png")
+    assert (tmp_path / "histogram_predictions.png").exists()
+
+def test_main_end_to_end_pipeline(hist_mod, capsys, monkeypatch):
     """Verifica l'esecuzione completa di main() con output riepilogativo e profilazione."""
+    monkeypatch.setattr(sys, "argv", ["histogram_parallel_gpu.py"])
+  
     imgs = np.zeros((2, 16, 16), dtype=np.float32)
     cnts = np.array([1, 1], dtype=np.int32)
     tgts = np.array(
