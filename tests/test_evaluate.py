@@ -176,3 +176,25 @@ def test_evaluate_end_to_end_pipeline(evaluation_workspace, monkeypatch):
     img_dir = os.path.join(evaluation_workspace["out_dir"], "immagini_M")
     assert os.path.exists(os.path.join(img_dir, "training_history_M.png"))
     assert os.path.exists(os.path.join(img_dir, "test_predictions_M.png"))
+
+def test_plot_training_history_missing_file_raises(tmp_path):
+    """Verifica che un history_M.json inesistente sollevi FileNotFoundError."""
+    with pytest.raises(FileNotFoundError, match="File history non trovato"):
+        evaluate.plot_training_history(
+            str(tmp_path / "missing_history.json"),
+            str(tmp_path),
+        )
+
+
+def test_evaluate_raises_on_max_rings_mismatch(evaluation_workspace, monkeypatch):
+    """Verifica che evaluate() sollevi ValueError se MAX_RINGS non coincide con il modello."""
+    monkeypatch.setattr(config, "DATASET_DIR", evaluation_workspace["ds_dir"])
+    # Simula un modello con output incompatibile rispetto a config.MAX_RINGS
+    monkeypatch.setattr(config, "MAX_RINGS", config.MAX_RINGS + 1)
+
+    with pytest.raises(ValueError, match="Modello e configurazione incompatibili"):
+        evaluate.evaluate(
+            output_dir=evaluation_workspace["out_dir"],
+            model_dir=evaluation_workspace["out_dir"],
+            model_filename="ring_model_M_best.keras",
+        )
