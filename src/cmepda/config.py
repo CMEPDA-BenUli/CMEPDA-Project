@@ -1,26 +1,39 @@
 # Parametri fisici e immagine
 IMG_SIZE = 64
 MAX_RINGS = 3
-R_MIN = 8.0
+R_MIN = 9.0
 R_MAX = 22.0
 SIGMA_R = 0.7
 N_DOTS_RANGE = (9, 25)
-NOISE_DOTS = 0
+NOISE_DOTS = 2
 
 # Vincoli geometrici dei cerchi:
 # OUT_RING = 0, OUT_CENTER = 0  -> Tutto l'anello dentro la matrice
 # OUT_RING = 1, OUT_CENTER = 0 -> Anello può uscire dai bordi, ma il centro resta dentro [0, IMG_SIZE)
 # OUT_RING = 1, OUT_CENTER = 1 -> Anche il centro può stare fuori dalla matrice (archi parziali)
-OUT_RING = 0
-OUT_CENTER = 0
+OUT_RING = 1
+OUT_CENTER = 1
 MIN_DOT_OUT = 5
 
 # Parametri dataset
-NSAMPLES = 625000
+NSAMPLES = 100_000
 SEED = 123
 DATASET_DIR = "dataset"
-# cartella output training e evaluation 
+
+# cartella output training 
 OUTPUT_DIR = "risultati_M"
+
+
+#cartella modello evaluation dati test da valutare presi da DATASET_DIR mettere la stessa cartella output del training
+# se si vuole valutare modello appena addetsrato
+
+# DIR_MODEL_EVALUATION = OUTPUT_DIR
+# MODEL_TO_EVALUATE = "ring_model_M_best.keras"
+
+DIR_MODEL_EVALUATION = "models"
+MODEL_TO_EVALUATE = "ring_model_3c_3.keras"
+
+
 
 # Parametri training
 BATCH_SIZE = 128
@@ -47,7 +60,7 @@ DROPOUT_SHARED = 0.1
 
 # Parametri predizioni
 INPUT_DATA_PREDICTION_PATH = "dati_da_predirre"
-MODEL_PREDICTION_PATH = "models/ring_model_c3_0.keras"
+MODEL_PREDICTION_PATH = "models/ring_model_3c_3.keras"
 OUTPUT_PREDICTION_NPZ_PATH = "predizioni_npz"
 
 # parametri Fine tuning 
@@ -69,6 +82,7 @@ FINE_TUNING_MODE = "min"
 FINE_TUNING_SHUFFLE_BUFFER = 10_000
 
 # parametri per metodo histogram 
+OUTPUT_DIR_HISTOGRAM = "out_put_di_histogram"
 HIST_BIN_SIZE = 1
 HIST_THRESHOLD = 3
 HIST_GRID_STEP = 0.75
