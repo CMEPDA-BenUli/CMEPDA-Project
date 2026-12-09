@@ -266,3 +266,47 @@ def test_parse_args_defaults():
     assert args.output_npz == config.OUTPUT_PREDICTION_NPZ_PATH
     assert args.output_json is None
     assert args.output_plot is None
+
+def test_predict_rings_return_timings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Verifica che return_timings=True restituisca i tempi e che main li stampi."""
+    model_path = tmp_path / "timing_model.keras"
+    _make_tiny_model(img_size=16, max_rings=3).save(model_path)
+
+    imgs = np.zeros((2, 16, 16, 1), dtype=np.float32)
+    preds, timings = predict.predict_rings(
+        images=imgs,
+        model_path=str(model_path),
+        batch_size=2,
+        img_size=16,
+        max_rings=3,
+        return_timings=True,
+    )
+
+    assert len(preds) == 2
+    assert set(timings.keys()) == {
+        "prepare_input",
+        "load_model",
+        "model_predict",
+        "format_predictions",
+        "inference_total",
+    }
+    assert all(val >= 0.0 for val in timings.values())
+
+    imgs_path = tmp_path / "imgs.npy"
+    np.save(imgs_path, imgs)
+    predict.main(
+        [
+            "--images",
+            str(imgs_path),
+            "--model-path",
+            str(model_path),
+            "--output-npz",
+            str(tmp_path / "out.npz"),
+            "--img-size",
+            "16",
+            "--max-rings",
+            "3",
+        ]
+    )
+    captured = capsys.readouterr().out
+    assert "TEMPI INFERENZA RETE NEURALE" in captured
