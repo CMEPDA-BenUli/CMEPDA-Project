@@ -83,3 +83,4 @@ Ricostruzione Histogram su GPU (``cmepda.histogram_parallel_gpu``)
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: SOURCE
