@@ -15,7 +15,7 @@ Clona il repository e installa il pacchetto ``cmepda`` insieme alle dipendenze:
 Esecuzione della pipeline
 -------------------------
 
-Il flusso di lavoro è suddiviso in tre moduli principali da eseguire in sequenza:
+Il flusso di lavoro è suddiviso in divers mdouli:
 
 1. **Generazione del dataset sinteticamente simulato**:
 
@@ -60,8 +60,30 @@ Il flusso di lavoro è suddiviso in tre moduli principali da eseguire in sequenz
 
       python -m cmepda.predict --images path/to/images.npy
 
-   Esegue la predizione di conteggio e coordinate degli anelli su nuovi array ``.npy`` o ``.npz`` e salva facoltativamente risultati in JSON e grafici riepilogativi.
+   Esegue la predizione del conteggio e delle coordinate degli anelli su nuovi array ``.npy`` o ``.npz``. Salva le predizioni in formato ``.npz`` e permette facoltativamente 
+   l'esportazione in JSON e la generazione di grafici riepilogativi.
 
+   .. code-block:: bash
+      
+      python -m cmepda.predict --images dataset/test.npz --array-key x_test
+
+   esempio utilizzo.
+
+6. **Confronto con l'algoritmo Histogram su GPU**:
+
+   .. code-block:: bash
+
+      python -m cmepda.histogram_parallel_gpu
+
+   Esegue l'algoritmo Histogram sul test set ``dataset/test.npz``, utilizzando i parametri definiti in ``config.py``. Calcola l'accuratezza del conteggio, il MAE dei parametri geometrici e i tempi di esecuzione, consentendo il confronto diretto con la rete neurale.
+
+   Per salvare le predizioni:
+
+   .. code-block:: bash
+
+      python -m cmepda.histogram_parallel_gpu --save-predictions
+
+   Le predizioni vengono salvate in formato ``.npz`` nella cartella ``output_predizioni/``.
 
 Esecuzione dei test
 -------------------
