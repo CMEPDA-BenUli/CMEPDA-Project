@@ -13,7 +13,7 @@ NOISE_DOTS = 0
 # OUT_RING = 1, OUT_CENTER = 1 -> Anche il centro può stare fuori dalla matrice (archi parziali)
 OUT_RING = 0
 OUT_CENTER = 0
-MIN_DOT_OUT = 4
+MIN_DOT_OUT = 5
 
 # Parametri dataset
 NSAMPLES = 625000
@@ -31,7 +31,6 @@ EARLYSTOPP_PATIENCE = 20
 
 MONITOR = "val_coords_loss"
 
-
 LEARNING_RATE = 4e-4
 WEIGHT_DECAY = 1e-4
 GRAD_CLIP_NORM = 1.0
@@ -45,7 +44,6 @@ L2_COUNT = 5e-4
 L2_COORDS = 1e-6
 DROPOUT_COUNT = 0.40
 DROPOUT_SHARED = 0.1
-
 
 # Parametri predizioni
 INPUT_DATA_PREDICTION_PATH = "dati_da_predirre"
@@ -69,3 +67,12 @@ FINE_TUNING_PATIENCE = 8
 FINE_TUNING_MONITOR = "val_coords_masked_perm_coord_mae"
 FINE_TUNING_MODE = "min"
 FINE_TUNING_SHUFFLE_BUFFER = 10_000
+
+# parametri per metodo histogram 
+HIST_BIN_SIZE = 1
+HIST_THRESHOLD = 3
+HIST_GRID_STEP = 0.75
+BLOCK_SIZE = 512          # numero di thread CUDA per blocco (deve essere multiplo di 32)
+HIST_PEEL_TOL = 1.5
+HIST_MIN_HITS = 4
+HIST_BATCH_SIZE = 32
