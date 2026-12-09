@@ -67,17 +67,13 @@ ciascun modello sono riportati nella sezione **Risultati sperimentali** (pagina 
 
 
 
+
 Confronto tra rete neurale e algoritmo Histogram
 ------------------------------------------------
 
-Il progetto implementa e confronta due approcci alternativi alla ricostruzione degli anelli Cherenkov:
-
-- **Rete neurale (RingModel_PermMultiHead)**: approccio basato su Deep Learning, che predice simultaneamente il numero di anelli e i relativi parametri geometrici.
-- **Histogram su GPU**: approccio algoritmico basato sul calcolo di istogrammi radiali e su una procedura iterativa di *peeling*, che individua progressivamente gli anelli e rimuove gli hit associati.
-
-Entrambi gli approcci vengono valutati sullo stesso test set e confrontati utilizzando le medesime metriche: accuratezza sul conteggio degli anelli, MAE delle coordinate dei centri e dei raggi, MAE geometrico complessivo. Vengono inoltre confrontati i tempi di elaborazione, per analizzare il compromesso tra accuratezza e prestazioni computazionali.
-
-
+Le prestazioni dei due approcci vengono confrontate sullo stesso test set, utilizzando le medesime metriche: accuratezza nella stima del numero di anelli, errore assoluto medio (MAE) delle coordinate dei centri e dei raggi e MAE geometrico complessivo. 
+Vengono inoltre analizzati i tempi di elaborazione, per valutare il compromesso tra accuratezza della ricostruzione e prestazioni computazionali.
+Per consultare alcuni esempi di configurazione dei parametri dell'algoritmo Histogram in funzione del dataset utilizzato, si rimanda alla sezione **Risultati sperimentali** (pagina ``results``).
 
 
 
