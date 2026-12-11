@@ -222,37 +222,69 @@ def plot_test_predictions(
     print(f"Griglia predizioni salvata in: {out_path}")
 
 def evaluate(
-    output_dir: str = config.OUTPUT_DIR,
+    training_output_dir: str = config.OUTPUT_DIR,
+    evaluation_output_dir: str = config.EVALUATE_OUTPUT_DIR,
     model_dir: str = config.DIR_MODEL_EVALUATION,
     model_filename: str = config.MODEL_TO_EVALUATE,
+    dataset_dir: str = config.DATASET_DIR,
 ) -> None:
-    """Esegue la valutazione del modello sul test set e salva i grafici.
+    """Valuta un modello sul test set e salva le immagini dei risultati.
+
+    Carica lo storico del training dalla relativa directory, il modello
+    dalla cartella configurata e i dati dal test set. Calcola le metriche
+    di ricostruzione mediante matching invariante alle permutazioni e
+    genera i grafici dello storico e delle predizioni.
+
+    I risultati del training e quelli della valutazione sono mantenuti
+    separati: lo storico viene letto da ``training_output_dir``, mentre
+    tutte le immagini vengono salvate in ``evaluation_output_dir``,
+    all'interno della sottocartella ``immagini_M``.
 
     Args:
-        output_dir (str): Cartella contenente lo storico e destinazione
-            dei grafici di valutazione.
-        model_dir (str): Cartella contenente il modello da valutare.
-        model_filename (str): Nome del modello Keras da caricare.
+        training_output_dir (str): Cartella contenente lo storico
+            ``history_M.json`` prodotto durante il training.
+        evaluation_output_dir (str): Cartella di destinazione delle
+            immagini generate durante la valutazione.
+        model_dir (str): Cartella contenente il modello Keras da valutare.
+        model_filename (str): Nome del file ``.keras`` da caricare.
+        dataset_dir (str): Cartella contenente il dataset di test
+            ``test.npz``.
+
+    Returns:
+        None: Stampa le metriche di valutazione e salva i grafici
+            dello storico e delle predizioni.
+
+    Raises:
+        FileNotFoundError: Se non esiste lo storico del training,
+            il dataset di test o il modello da valutare.
+        ValueError: Se il numero di coordinate prodotto dal modello
+            non è compatibile con ``config.MAX_RINGS``.
     """
-    images_dir = os.path.join(output_dir, "immagini_M")
+    # Directory di destinazione delle immagini
+    images_dir = os.path.join(evaluation_output_dir, "immagini_M")
     os.makedirs(images_dir, exist_ok=True)
 
-    # 1. Grafico delle curve di training/validation
-    history_path = os.path.join(output_dir, "history_M.json")
+    # 1. Caricamento dello storico del training e salvataggio del grafico
+    history_path = os.path.join(training_output_dir, "history_M.json")
     plot_training_history(history_path, images_dir)
 
-    # 2. Caricamento dati di test e modello
+    # 2. Caricamento del dataset di test
     x_test, y_count_test, y_coords_test = load_test_data(
-        dataset_dir=config.DATASET_DIR,
+        dataset_dir=dataset_dir,
         img_size=config.IMG_SIZE,
     )
 
+    # 3. Caricamento del modello
     model_path = os.path.join(model_dir, model_filename)
     ring_model = load_trained_model(model_path)
 
-    # 3. Predizione sul test set e conversione in pixel
-    preds = ring_model.predict(x_test, batch_size=config.BATCH_SIZE)
+    # 4. Predizione sul test set
+    preds = ring_model.predict(
+        x_test,
+        batch_size=config.BATCH_SIZE,
+    )
 
+    # 5. Verifica della compatibilità tra modello e configurazione
     if preds["coords"].shape[-1] != config.MAX_RINGS * 3:
         raise ValueError(
             f"Modello e configurazione incompatibili: "
@@ -261,7 +293,9 @@ def evaluate(
             f"Modifica MAX_RINGS in config.py."
         )
 
+    # 6. Conversione delle predizioni e dei target in pixel
     pred_counts = np.argmax(preds["count"], axis=1) + 1
+
     preds_rings = (
         preds["coords"].reshape(-1, config.MAX_RINGS, 3)
         * float(config.IMG_SIZE)
@@ -270,15 +304,25 @@ def evaluate(
     true_counts = np.argmax(y_count_test, axis=1) + 1
     y_test_rings = y_coords_test.reshape(-1, config.MAX_RINGS, 3)
 
-    # 4. Calcolo metriche e salvataggio griglia eventi
+    # 7. Calcolo delle metriche
     compute_test_metrics(
-        true_counts, pred_counts, y_test_rings, preds_rings
-    )
-    plot_test_predictions(
-        x_test, true_counts, pred_counts,
-        y_test_rings, preds_rings, images_dir
+        true_counts,
+        pred_counts,
+        y_test_rings,
+        preds_rings,
     )
 
+    # 8. Generazione e salvataggio della griglia delle predizioni
+    plot_test_predictions(
+        x_test,
+        true_counts,
+        pred_counts,
+        y_test_rings,
+        preds_rings,
+        images_dir,
+    )
+
+    print(f"Immagini della valutazione salvate in: {images_dir}")
 
 if __name__ == "__main__":
     evaluate()
