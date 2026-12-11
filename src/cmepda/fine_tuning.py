@@ -153,6 +153,7 @@ def compile_for_fine_tuning(
             "count": ["accuracy"],
             "coords": [custom_loss_metric.masked_perm_coord_mae],
         },
+        jit_compile=False,
     )
     return target_model
 
@@ -464,6 +465,7 @@ def run_fine_tuning(
         epochs=epochs,
         callbacks=callbacks,
         verbose=verbose,
+        shuffle=False,
     )
 
     if output_model_path:

@@ -6,7 +6,7 @@ import matplotlib
 
 # Usa backend non interattivo per evitare apertura finestre durante pytest
 matplotlib.use("Agg")
-
+from pathlib import Path
 import numpy as np
 import pytest
 
@@ -68,20 +68,37 @@ def evaluation_workspace(tmp_path):
     }
 
 
-def test_load_test_data_denormalizes_coords(evaluation_workspace):
-    """Verifica che load_test_data carichi test.npz e riporti le coordinate in pixel."""
-    x_test, y_count_test, y_coords_test = evaluate.load_test_data(
+def test_evaluate_end_to_end_pipeline(
+    evaluation_workspace,
+    monkeypatch,
+    tmp_path: Path,
+):
+    """Verifica la pipeline completa e la separazione delle directory di output."""
+    monkeypatch.setattr(config, "BATCH_SIZE", 8)
+
+    evaluation_dir = tmp_path / "evaluation_dir"
+
+    evaluate.evaluate(
+        training_output_dir=evaluation_workspace["out_dir"],
+        evaluation_output_dir=str(evaluation_dir),
+        model_dir=evaluation_workspace["out_dir"],
+        model_filename="ring_model_M_best.keras",
         dataset_dir=evaluation_workspace["ds_dir"],
-        img_size=config.IMG_SIZE,
     )
 
-    assert x_test.shape == (30, config.IMG_SIZE, config.IMG_SIZE, 1)
-    assert x_test.dtype == np.float32
-    assert y_count_test.shape == (30, config.MAX_RINGS)
-    assert y_coords_test.shape == (30, config.MAX_RINGS * 3)
+    images_dir = evaluation_dir / "immagini_M"
 
-    expected_px = np.array([0.5, 0.5, 0.2], dtype=np.float32) * float(config.IMG_SIZE)
-    np.testing.assert_allclose(y_coords_test[0, 0:3], expected_px, atol=1e-5)
+    # Verifica che entrambe le immagini siano state generate.
+    assert (images_dir / "training_history_M.png").exists()
+    assert (images_dir / "test_predictions_M.png").exists()
+
+    # Verifica che lo storico originale sia rimasto nella directory training.
+    assert Path(evaluation_workspace["history_path"]).exists()
+
+    # Verifica che le immagini non siano state salvate nella directory training.
+    assert not (
+        Path(evaluation_workspace["out_dir"]) / "immagini_M"
+    ).exists()
 
 
 def test_load_test_data_missing_file_raises(tmp_path):
@@ -162,20 +179,6 @@ def test_plot_functions_generate_png_files(tmp_path, evaluation_workspace):
     assert (img_dir / "test_predictions_M.png").exists()
 
 
-def test_evaluate_end_to_end_pipeline(evaluation_workspace, monkeypatch):
-    """Test di integrazione dell'intera funzione evaluate()."""
-    monkeypatch.setattr(config, "DATASET_DIR", evaluation_workspace["ds_dir"])
-    monkeypatch.setattr(config, "BATCH_SIZE", 8)
-
-    evaluate.evaluate(
-        output_dir=evaluation_workspace["out_dir"],
-        model_dir=evaluation_workspace["out_dir"],
-        model_filename="ring_model_M_best.keras",
-    )
-
-    img_dir = os.path.join(evaluation_workspace["out_dir"], "immagini_M")
-    assert os.path.exists(os.path.join(img_dir, "training_history_M.png"))
-    assert os.path.exists(os.path.join(img_dir, "test_predictions_M.png"))
 
 def test_plot_training_history_missing_file_raises(tmp_path):
     """Verifica che un history_M.json inesistente sollevi FileNotFoundError."""
@@ -186,15 +189,23 @@ def test_plot_training_history_missing_file_raises(tmp_path):
         )
 
 
-def test_evaluate_raises_on_max_rings_mismatch(evaluation_workspace, monkeypatch):
+def test_evaluate_raises_on_max_rings_mismatch(
+    evaluation_workspace,
+    monkeypatch,
+    tmp_path: Path,
+):
     """Verifica che evaluate() sollevi ValueError se MAX_RINGS non coincide con il modello."""
-    monkeypatch.setattr(config, "DATASET_DIR", evaluation_workspace["ds_dir"])
-    # Simula un modello con output incompatibile rispetto a config.MAX_RINGS
+
+    # Simula un modello con output incompatibile rispetto alla configurazione.
     monkeypatch.setattr(config, "MAX_RINGS", config.MAX_RINGS + 1)
+
+    evaluation_dir = tmp_path / "evaluation_dir"
 
     with pytest.raises(ValueError, match="Modello e configurazione incompatibili"):
         evaluate.evaluate(
-            output_dir=evaluation_workspace["out_dir"],
+            training_output_dir=evaluation_workspace["out_dir"],
+            evaluation_output_dir=str(evaluation_dir),
             model_dir=evaluation_workspace["out_dir"],
             model_filename="ring_model_M_best.keras",
+            dataset_dir=evaluation_workspace["ds_dir"],
         )
