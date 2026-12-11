@@ -142,7 +142,7 @@ def compile_for_fine_tuning(
     target_model.compile(
         optimizer=keras.optimizers.Adam(learning_rate=learning_rate),
         loss={
-            "count": keras.losses.CategoricalCrossentropy(),
+            "count": keras.losses.CategoricalCrossentropy(label_smoothing=0.05),
             "coords": custom_loss_metric.masked_perm_coord_loss,
         },
         loss_weights={
@@ -302,6 +302,10 @@ def _load_fine_tuning_arrays(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Carica e valida i tensori di training e validazione da file ``.npz``.
 
+    I nomi delle chiavi da leggere sono definiti in
+    ``config.FINE_TUNING_NPZ_KEYS``, consentendo di utilizzare dataset
+    con convenzioni di denominazione differenti.
+
     Args:
         train_data_path (str): Percorso dell'archivio ``.npz`` di training.
         val_data_path (str): Percorso dell'archivio ``.npz`` di validazione.
@@ -323,31 +327,37 @@ def _load_fine_tuning_arrays(
             f"Dataset di validazione per fine-tuning non trovato in '{val_data_path}'."
         )
 
-    required_keys = ("images", "y_count", "y_coords")
+    train_keys = config.FINE_TUNING_NPZ_KEYS["train"]
+    val_keys = config.FINE_TUNING_NPZ_KEYS["val"]
+    required_fields = ("images", "count", "coords")
+
     with np.load(train_data_path, allow_pickle=False) as tr_arch:
-        for key in required_keys:
+        for field in required_fields:
+            key = train_keys[field]
             if key not in tr_arch:
                 raise KeyError(
                     f"Chiave '{key}' mancante in '{train_data_path}'. "
                     f"Chiavi disponibili: {list(tr_arch.keys())}."
                 )
-        x_train = tr_arch["images"]
-        y_count_train = tr_arch["y_count"]
-        y_coords_train = tr_arch["y_coords"]
+
+        x_train = tr_arch[train_keys["images"]]
+        y_count_train = tr_arch[train_keys["count"]]
+        y_coords_train = tr_arch[train_keys["coords"]]
 
     with np.load(val_data_path, allow_pickle=False) as va_arch:
-        for key in required_keys:
+        for field in required_fields:
+            key = val_keys[field]
             if key not in va_arch:
                 raise KeyError(
                     f"Chiave '{key}' mancante in '{val_data_path}'. "
                     f"Chiavi disponibili: {list(va_arch.keys())}."
                 )
-        x_val = va_arch["images"]
-        y_count_val = va_arch["y_count"]
-        y_coords_val = va_arch["y_coords"]
+
+        x_val = va_arch[val_keys["images"]]
+        y_count_val = va_arch[val_keys["count"]]
+        y_coords_val = va_arch[val_keys["coords"]]
 
     return x_train, y_count_train, y_coords_train, x_val, y_count_val, y_coords_val
-
 
 def run_fine_tuning(
     x_train: np.ndarray,
@@ -488,13 +498,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--train-data",
         type=str,
         default=config.FINE_TUNING_TRAIN_DATA_PATH,
-        help="Percorso del file .npz di training (chiavi: images, y_count, y_coords).",
+        help="Percorso del file .npz di training (chiavi definite in FINE_TUNING_NPZ_KEYS).",
     )
     parser.add_argument(
         "--val-data",
         type=str,
         default=config.FINE_TUNING_VAL_DATA_PATH,
-        help="Percorso del file .npz di validazione (chiavi: images, y_count, y_coords).",
+        help="Percorso del file .npz di validazione (chiavi definite in FINE_TUNING_NPZ_KEYS).",
     )
     parser.add_argument(
         "--checkpoint-path",

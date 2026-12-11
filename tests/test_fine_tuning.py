@@ -176,22 +176,30 @@ def test_run_fine_tuning_and_cli_main(tmp_path: Path) -> None:
     yc_tr = np.eye(3, dtype=np.float32)[[0, 1, 2, 0]]
     yp_tr = np.zeros((4, 9), dtype=np.float32)
 
+    train_keys = fine_tuning.config.FINE_TUNING_NPZ_KEYS["train"]
+
     np.savez(
         train_npz,
-        images=x_tr,
-        y_count=yc_tr,
-        y_coords=yp_tr,
+        **{
+            train_keys["images"]: x_tr,
+            train_keys["count"]: yc_tr,
+            train_keys["coords"]: yp_tr,
+        },
     )
 
     x_va = np.ones((2, 16, 16, 1), dtype=np.float32)
     yc_va = np.eye(3, dtype=np.float32)[[0, 1]]
     yp_va = np.zeros((2, 9), dtype=np.float32)
 
+    val_keys = fine_tuning.config.FINE_TUNING_NPZ_KEYS["val"]
+    
     np.savez(
         val_npz,
-        images=x_va,
-        y_count=yc_va,
-        y_coords=yp_va,
+        **{
+            val_keys["images"]: x_va,
+            val_keys["count"]: yc_va,
+            val_keys["coords"]: yp_va,
+        },
     )
 
     ckpt_path = tmp_path / "best_ft.keras"

@@ -6,14 +6,14 @@ R_MIN = 9.0
 R_MAX = 22.0
 SIGMA_R = 0.7
 N_DOTS_RANGE = (9, 25)
-NOISE_DOTS = 2
+NOISE_DOTS = 5
 
 # Vincoli geometrici dei cerchi:
 # OUT_RING = 0, OUT_CENTER = 0  -> Tutto l'anello dentro la matrice
 # OUT_RING = 1, OUT_CENTER = 0 -> Anello può uscire dai bordi, ma il centro resta dentro [0, IMG_SIZE)
 # OUT_RING = 1, OUT_CENTER = 1 -> Anche il centro può stare fuori dalla matrice (archi parziali)
-OUT_RING = 1
-OUT_CENTER = 1
+OUT_RING = 0
+OUT_CENTER = 0
 MIN_DOT_OUT = 5
 
 # Parametri dataset
@@ -32,7 +32,7 @@ OUTPUT_DIR = "risultati_M"
 # MODEL_TO_EVALUATE = "ring_model_M_best.keras"
 
 DIR_MODEL_EVALUATION = "models"
-MODEL_TO_EVALUATE = "ring_model_3c_3.keras"
+MODEL_TO_EVALUATE = "ring_model_3c_0.keras"
 
 
 
@@ -65,22 +65,38 @@ MODEL_PREDICTION_PATH = "models/ring_model_3c_3.keras"
 OUTPUT_PREDICTION_NPZ_PATH = "predizioni_npz"
 
 # parametri Fine tuning 
-MODEL_TUNING_PATH = "models/best_model_c3_0.keras"
-FINE_TUNING_CHECKPOINT_PATH = "checkpoints/fine_tuned_best.keras"
-FINE_TUNING_OUTPUT_MODEL_PATH = "models/fine_tuned_model.keras"
-FINE_TUNING_TRAIN_DATA_PATH = "data/train.npz"
-FINE_TUNING_VAL_DATA_PATH = "data/val.npz"
+MODEL_TUNING_PATH = "models/ring_model_3c_0.keras"
+FINE_TUNING_CHECKPOINT_PATH = "fine_tuned/fine_tuned_best.keras"
+FINE_TUNING_OUTPUT_MODEL_PATH = "fine_tuned/fine_tuned_model.keras"
+FINE_TUNING_TRAIN_DATA_PATH = "dataset/train.npz"
+FINE_TUNING_VAL_DATA_PATH = "dataset/val.npz"
 
-FINE_TUNING_LR = 1e-4
-FINE_TUNING_MIN_LR = 1e-6
+FINE_TUNING_LR = 1e-5
+FINE_TUNING_MIN_LR = 1e-7
 FINE_TUNING_COORD_LOSS_WEIGHT = 1.0
-FINE_TUNING_COUNT_LOSS_WEIGHT = 1.0
-FINE_TUNING_BATCH_SIZE = BATCH_SIZE
-FINE_TUNING_EPOCHS = 20
+FINE_TUNING_COUNT_LOSS_WEIGHT = 0.0061
+FINE_TUNING_BATCH_SIZE = 64
+FINE_TUNING_EPOCHS = 40
 FINE_TUNING_PATIENCE = 8
-FINE_TUNING_MONITOR = "val_coords_masked_perm_coord_mae"
+FINE_TUNING_MONITOR = "val_coords_loss"
 FINE_TUNING_MODE = "min"
 FINE_TUNING_SHUFFLE_BUFFER = 10_000
+# Chiavi degli archivi NPZ per il fine-tuning
+# I nomi devono corrispondere a quelli utilizzati in np.savez().
+FINE_TUNING_NPZ_KEYS = {
+    "train": {
+        "images": "x_train",
+        "count": "y_count_train",
+        "coords": "y_coords_train_norm",
+    },
+    "val": {
+        "images": "x_val",
+        "count": "y_count_val",
+        "coords": "y_coords_val_norm",
+    },
+}
+
+
 
 # parametri per metodo histogram 
 OUTPUT_DIR_HISTOGRAM = "out_put_di_histogram"
