@@ -19,8 +19,9 @@ pip install -e ".[dev,docs]"
 pip install -e ".[dev,docs,gpu]"
 ```
 
-Esecuzione della pipeline per la NN:
+Esecuzione della pipeline per la NN dopo aver configurato le variabili di config.py:
 ```bash
+
 python -m cmepda.genera_dati   # Generazione dataset (train, val, test)
 python -m cmepda.train         # Addestramento del modello
 python -m cmepda.evaluate      # Valutazione sul test set e grafici
