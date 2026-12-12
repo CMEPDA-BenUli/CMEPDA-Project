@@ -209,3 +209,36 @@ def test_evaluate_raises_on_max_rings_mismatch(
             model_filename="ring_model_M_best.keras",
             dataset_dir=evaluation_workspace["ds_dir"],
         )
+
+
+
+def test_evaluate_without_history(
+    evaluation_workspace,
+    tmp_path: Path,
+    capsys,
+):
+    """Verifica che evaluate() funzioni anche senza lo storico del training."""
+
+    training_dir = tmp_path / "training_without_history"
+    evaluation_dir = tmp_path / "evaluation_dir"
+
+    evaluate.evaluate(
+        training_output_dir=str(training_dir),
+        evaluation_output_dir=str(evaluation_dir),
+        model_dir=evaluation_workspace["out_dir"],
+        model_filename="ring_model_M_best.keras",
+        dataset_dir=evaluation_workspace["ds_dir"],
+    )
+
+    captured = capsys.readouterr()
+
+    # Verifica che venga segnalata l'assenza dello storico.
+    assert "Storico del training non trovato" in captured.out
+
+    images_dir = evaluation_dir / "immagini_M"
+
+    # Le predizioni devono essere comunque generate.
+    assert (images_dir / "test_predictions_M.png").exists()
+
+    # Il grafico dello storico non deve essere generato.
+    assert not (images_dir / "training_history_M.png").exists()

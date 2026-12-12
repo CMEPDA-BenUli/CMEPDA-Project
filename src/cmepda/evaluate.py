@@ -227,18 +227,17 @@ def evaluate(
     model_dir: str = config.DIR_MODEL_EVALUATION,
     model_filename: str = config.MODEL_TO_EVALUATE,
     dataset_dir: str = config.DATASET_DIR,
-) -> None:
+    ) -> None:
     """Valuta un modello sul test set e salva le immagini dei risultati.
 
-    Carica lo storico del training dalla relativa directory, il modello
-    dalla cartella configurata e i dati dal test set. Calcola le metriche
-    di ricostruzione mediante matching invariante alle permutazioni e
-    genera i grafici dello storico e delle predizioni.
+    Carica il modello e il dataset di test dai percorsi configurati
+    e, se disponibile, lo storico del training. Calcola le metriche
+    di ricostruzione mediante matching invariante alle permutazioni
+    e genera i grafici delle predizioni e, quando possibile,
+    dello storico di addestramento.
 
-    I risultati del training e quelli della valutazione sono mantenuti
-    separati: lo storico viene letto da ``training_output_dir``, mentre
-    tutte le immagini vengono salvate in ``evaluation_output_dir``,
-    all'interno della sottocartella ``immagini_M``.
+    Lo storico ``history_M.json`` è opzionale: se non presente,
+    la valutazione prosegue senza generare il relativo grafico.
 
     Args:
         training_output_dir (str): Cartella contenente lo storico
@@ -255,8 +254,6 @@ def evaluate(
             dello storico e delle predizioni.
 
     Raises:
-        FileNotFoundError: Se non esiste lo storico del training,
-            il dataset di test o il modello da valutare.
         ValueError: Se il numero di coordinate prodotto dal modello
             non è compatibile con ``config.MAX_RINGS``.
     """
@@ -264,10 +261,16 @@ def evaluate(
     images_dir = os.path.join(evaluation_output_dir, "immagini_M")
     os.makedirs(images_dir, exist_ok=True)
 
-    # 1. Caricamento dello storico del training e salvataggio del grafico
+    # 1. Caricamento dello storico del training (opzionale)
     history_path = os.path.join(training_output_dir, "history_M.json")
-    plot_training_history(history_path, images_dir)
 
+    if os.path.isfile(history_path):
+        plot_training_history(history_path, images_dir)
+    else:
+        print(
+            f"Storico del training non trovato in '{history_path}'. "
+            "Grafico dello storico non generato."
+        )
     # 2. Caricamento del dataset di test
     x_test, y_count_test, y_coords_test = load_test_data(
         dataset_dir=dataset_dir,
